@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlackRoom — marché privé de talents</title>
+<style>
+  :root{
+    --bg:#06060a; --panel:#0b0b11; --panel2:#101018; --line:#1b1b26; --line2:#262634;
+    --violet:#8b5cf6; --violet2:#a78bfa; --violet3:#6d28d9;
+    --txt:#ece9f4; --muted:#7c7a92; --dim:#57556b;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:#030305;color:var(--txt);
+    font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.5;
+    display:flex;justify-content:center;padding:18px 12px 40px}
+  #app{width:100%;max-width:740px;background:var(--bg);border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;position:relative;align-self:flex-start;
+    box-shadow:0 0 0 1px #000 inset,0 30px 80px -40px #6d28d955}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .dim{color:var(--dim)} .muted{color:var(--muted)}
+  h1,h2,h3{margin:0;font-weight:500;letter-spacing:-.02em}
+  h1{font-size:26px;line-height:1.2}
+  h2{font-size:18px} h3{font-size:14px}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;font-size:13px;cursor:pointer;border:none;background:none;color:inherit}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+  .logo{width:30px;height:30px;border-radius:8px;background:linear-gradient(150deg,#7c3aed,#2a1250);
+    border:1px solid #a78bfa44;display:grid;place-items:center;font-size:11px;font-weight:600;color:#e9e3ff}
+  .brandname{font-size:15px;font-weight:600}
+  .brandsub{font-size:10px;color:var(--dim)}
+  .topactions{display:flex;gap:8px;align-items:center}
+  .ghostbtn{border:1px solid var(--line2);color:var(--muted);padding:6px 11px;border-radius:999px;font-size:11px}
+  .ghostbtn:hover{border-color:var(--violet);color:var(--violet2)}
+  .avatarbtn{width:28px;height:28px;border-radius:50%;background:#1a1526;border:1px solid #3b2f5c;
+    color:var(--violet2);font-size:11px;font-weight:600;display:grid;place-items:center}
+
+  .nav{display:flex;padding:0 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+  .nav a{padding:11px 12px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;position:relative}
+  .nav a:hover{color:var(--txt)}
+  .nav a.on{color:var(--violet2);border-bottom-color:var(--violet)}
+  .dot{display:none;width:5px;height:5px;border-radius:50%;background:var(--violet);position:absolute;top:9px;right:6px}
+  .dot.show{display:block}
+
+  main{padding:18px;min-height:420px}
+  .foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;font-size:10px;color:var(--dim);flex-wrap:wrap}
+
+  .banner{display:flex;gap:10px;align-items:flex-start;background:#0d0a18;border:1px solid #2b2148;
+    border-left:2px solid var(--violet);border-radius:8px;padding:11px 13px;font-size:12px;color:#b9b2d4;margin-bottom:16px}
+  .banner .mono{color:var(--violet2);font-size:10px;letter-spacing:.08em;padding-top:2px}
+
+  .hero{background:radial-gradient(600px 240px at 85% -30%,#3b1d7a55,transparent),linear-gradient(180deg,#0c0a14,#06060a);
+    border:1px solid var(--line);border-radius:14px;padding:26px 24px;margin-bottom:18px}
+  .kicker{font-size:10px;letter-spacing:.18em;color:var(--violet2);margin-bottom:10px}
+  .hero p{color:var(--muted);font-size:13px;max-width:480px;margin:10px 0 18px}
+  .herorow{display:flex;gap:8px;flex-wrap:wrap}
+
+  .searchbar{display:flex;gap:8px;margin-bottom:14px}
+  .searchbar input{flex:1}
+  input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--txt);
+    border-radius:8px;padding:10px 12px;font-size:13px;font-family:inherit;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--violet);background:#131020}
+  input::placeholder,textarea::placeholder{color:var(--dim)}
+  textarea{resize:vertical;min-height:80px}
+  label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+
+  .btn{background:var(--violet);color:#0a0512;font-weight:600;padding:10px 16px;border-radius:8px;font-size:12px}
+  .btn:hover{background:var(--violet2)}
+  .btn2{background:transparent;border:1px solid var(--line2);color:var(--txt);padding:9px 15px;border-radius:8px;font-size:12px}
+  .btn2:hover{border-color:var(--violet);color:var(--violet2)}
+
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px;flex-wrap:wrap}
+  .tab{padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:2px solid transparent}
+  .tab.on{color:var(--violet2);border-bottom-color:var(--violet)}
+
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+  .chip{border:1px solid var(--line2);color:var(--muted);padding:6px 11px;border-radius:999px;font-size:11px}
+  .chip:hover{border-color:var(--violet3);color:var(--txt)}
+  .chip.on{background:#1c1330;border-color:var(--violet);color:var(--violet2)}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;
+    display:flex;flex-direction:column;cursor:pointer;transition:.18s}
+  .card:hover{border-color:#3d2f63;background:#0e0c16;transform:translateY(-1px)}
+  .cardtop{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+  .tag{font-size:9px;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line2);padding:2px 6px;border-radius:4px}
+  .price{font-size:13px;color:var(--violet2);font-weight:600;white-space:nowrap}
+  .desc{font-size:11px;color:var(--muted);margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--dim);margin-bottom:10px}
+  .cardfoot{display:flex;align-items:center;gap:7px;padding-top:10px;border-top:1px solid var(--line);margin-top:auto}
+  .ava{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:8px;font-weight:600;color:#0a0512;flex:none}
+  .cardfoot .nm{font-size:11px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cardfoot .ord{font-size:10px;color:var(--dim)}
+  .stars{color:var(--violet2);font-size:10px;letter-spacing:1px}
+  .thumb{height:86px;border-radius:8px;margin-bottom:10px;display:grid;place-items:center;font-size:9px;
+    letter-spacing:.12em;color:#a78bfa99;background:repeating-linear-gradient(45deg,#0f0d18,#0f0d18 6px,#12101c 6px,#12101c 12px);
+    border:1px solid var(--line);text-align:center;padding:8px}
+  .thumb.big{height:120px;font-size:10px}
+
+  .verified{font-size:9px;color:var(--violet2);border:1px solid #3b2f5c;background:#150f22;padding:1px 5px;border-radius:4px}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .panel h2{margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
+  .row:last-child{border-bottom:none}
+  .kv{display:flex;justify-content:space-between;padding:7px 0;font-size:12px;border-bottom:1px dashed var(--line)}
+  .kv span:first-child{color:var(--muted)}
+
+  .pill{font-size:10px;padding:2px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);white-space:nowrap}
+  .pill.ok{color:var(--ok);border-color:#14532d;background:#071a10}
+  .pill.warn{color:var(--warn);border-color:#4a3410;background:#1a1206}
+  .pill.err{color:var(--err);border-color:#4c1d1d;background:#1a0808}
+  .pill.vio{color:var(--violet2);border-color:#3b2f5c;background:#150f22}
+
+  .profilhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+  .bigava{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:17px;font-weight:600;color:#0a0512;flex:none}
+  .lock{background:#0f0d18;border:1px dashed #3b2f5c;border-radius:8px;padding:8px 10px;font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+
+  .thread{display:flex;gap:10px;padding:11px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .thread:hover{border-color:#3d2f63;background:#0e0c16}
+  .msg{display:flex;margin-bottom:10px}
+  .msg .bub{max-width:78%;padding:9px 12px;border-radius:10px;font-size:12px}
+  .msg.me{justify-content:flex-end}
+  .msg.me .bub{background:#1e1633;border:1px solid #3b2f5c;color:#e6e1f7}
+  .msg.them .bub{background:var(--panel2);border:1px solid var(--line2);color:#c9c5da}
+  .msg .stamp{font-size:9px;color:var(--dim);margin-top:4px}
+
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+  .stat .v{font-size:19px;font-weight:500}
+  .stat .l{font-size:10px;color:var(--muted)}
+
+  .formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  .field{margin-bottom:12px}
+  .hint{font-size:10px;color:var(--dim);margin-top:5px}
+
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:var(--muted);font-weight:500;padding:8px 6px;border-bottom:1px solid var(--line2);font-size:10px}
+  td{padding:9px 6px;border-bottom:1px solid var(--line)}
+
+  .modalwrap{display:none;position:fixed;inset:0;background:#000000d0;z-index:50;align-items:center;
+    justify-content:center;padding:20px;overflow:auto}
+  .modalwrap.show{display:flex}
+  .modal{background:#0a0a10;border:1px solid var(--line2);border-radius:14px;padding:20px;width:440px;
+    max-width:100%;max-height:88vh;overflow:auto;color:var(--txt);font-size:13px}
+  .modal h2{margin-bottom:4px}
+  .modal .sub{font-size:11px;color:var(--muted);margin-bottom:14px}
+  .mclose{float:right;color:var(--muted);font-size:18px;line-height:1}
+  .seg{display:flex;gap:6px;margin-bottom:12px}
+  .seg button{flex:1;padding:8px;border:1px solid var(--line2);border-radius:8px;font-size:11px;color:var(--muted)}
+  .seg button.on{background:#1c1330;border-color:var(--violet);color:var(--violet2)}
+
+  #toasts{position:absolute;top:104px;right:14px;z-index:40;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .toast{background:#12101c;border:1px solid #3b2f5c;border-left:2px solid var(--violet);border-radius:7px;
+    padding:9px 12px;font-size:11px;max-width:290px;color:#cfc9e4}
+  .toast b{color:var(--violet2);font-weight:500}
+
+  .empty{text-align:center;padding:38px 16px;color:var(--dim);font-size:12px;border:1px dashed var(--line2);border-radius:12px}
+  .sep{height:1px;background:var(--line);margin:16px 0}
+  .sec-title{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:11px}
+  .sec-title .lnk{font-size:11px;color:var(--violet2)}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .srow{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+
+  .wiz{display:flex;gap:6px;margin-bottom:18px}
+  .step{flex:1;height:3px;border-radius:2px;background:var(--line2)}
+  .step.on{background:var(--violet)}
+  .drop{border:1px dashed #3b2f5c;border-radius:10px;padding:22px;text-align:center;color:var(--muted);
+    font-size:12px;cursor:pointer;background:#0c0a14}
+  .drop:hover{border-color:var(--violet);color:var(--violet2)}
+  .file{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#0e0c16;
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;margin-top:7px}
+  .file .h{font-size:9px;color:var(--dim)}
+
+  pre.code{background:#08070d;border:1px solid var(--line);border-radius:10px;padding:13px;
+    font-family:ui-monospace,Menlo,monospace;font-size:10.5px;line-height:1.65;color:#c3bcd8;
+    overflow-x:auto;white-space:pre;margin:0 0 12px}
+  pre.code .k{color:#a78bfa} pre.code .c{color:#57556b} pre.code .t{color:#7dd3fc}
+
+  .letter{background:#0b0a12;border:1px solid var(--line2);border-radius:10px;padding:18px;
+    font-family:ui-monospace,Menlo,monospace;font-size:10.5px;line-height:1.75;color:#cbc5dd;
+    white-space:pre-wrap;max-height:340px;overflow:auto}
+  .letter b{color:#fff;font-weight:600}
+
+  .stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:70px}
+  .stage .st{font-size:9px;letter-spacing:.08em;color:var(--muted);margin-bottom:7px}
+  .stage .item{background:#0f0d18;border:1px solid var(--line2);border-radius:7px;padding:7px;font-size:10.5px;margin-bottom:6px}
+
+  .journal{font-size:11px;color:var(--muted)}
+  .journal .jr{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid #12121a}
+  .journal .tm{color:var(--dim);font-size:10px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand" onclick="go('/')">
+      <div class="logo">BR</div>
+      <div>
+        <div class="brandname">BlackRoom</div>
+        <div class="brandsub">marché privé · accès sur vérification</div>
+      </div>
+    </div>
+    <div class="topactions">
+      <button class="ghostbtn" onclick="openRules()">Règles</button>
+      <button class="ghostbtn" onclick="openReport()">Signaler</button>
+      <button class="avatarbtn" id="userbtn" onclick="onUserClick()">?</button>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav">
+    <a href="#/" data-r="/">Accueil</a>
+    <a href="#/explorer" data-r="/explorer">Explorer</a>
+    <a href="#/publier" data-r="/publier">Publier une mission</a>
+    <a href="#/messages" data-r="/messages">Messagerie <span class="dot" id="msgdot"></span></a>
+    <a href="#/dashboard" data-r="/dashboard">Tableau de bord</a>
+    <a href="#/admin" data-r="/admin">Administration</a>
+    <a href="#/tech" data-r="/tech">Doc technique</a>
+  </nav>
+
+  <div id="toasts"></div>
+  <main id="view"></main>
+
+  <footer class="foot">
+    <div class="mono">BLACKROOM © 2026 — séquestre · vérification · modération</div>
+    <div class="mono dim">20 prestataires · 6 catégories · <a href="#/onboarding" style="color:var(--violet2)">devenir prestataire</a></div>
+  </footer>
+</div>
+
+<div class="modalwrap" id="modalwrap"><div class="modal" id="modal"></div></div>
+
+<script>
+/* ============ données ============ */
+const CATS = {
+  EXPLOITS:{name:'Exploits',code:'EXP',desc:'Challenges et audits de cybersécurité autorisés'},
+  GHOST:{name:'Ghost',code:'GHOST',desc:'Confidentialité et protection numérique'},
+  SHADOW:{name:'Shadow',code:'SHDW',desc:'Recherche et investigations open source légales'},
+  FORGE:{name:'Forge',code:'FRG',desc:'Développement et automatisation'},
+  ACCESS:{name:'Access',code:'ACC',desc:"Tests d'accès et audits autorisés"},
+  UNKNOWN:{name:'Unknown',code:'???',desc:'Missions spécialisées sur demande'}
+};
+const HUES=['#a78bfa','#8b5cf6','#c4b5fd','#7c3aed','#9f7aea','#b794f6'];
+const STAGES=['dossier','pièce reçue','entretien','actif'];
+
+const P=(o)=>({status:'actif',stage:3,docs:[],verified:true,revs:[],folio:[],skills:[],missions:0,...o});
+
+const SEED = [
+ P({id:'p1',pseudo:'n0_signal',cat:'EXPLOITS',tagline:'Pentest web & API, rapport exécutif en 72h',rate:890,unit:'/audit',delay:5,rating:4.9,missions:34,avail:'Sous 48h',ident:'Karim B.',loc:'Lyon, FR',skills:['Pentest web','API REST','OWASP','Rapport exécutif','Retest'],bio:"Sept ans en sécurité offensive, ex-équipe rouge d'un éditeur SaaS. Périmètre signé, revue de code, rapport priorisé par criticité.",folio:[['AUDIT-2024-114','SaaS B2B · 41 failles confirmées'],['CTF INTERNE','12 équipes · top 3']],revs:[['portance',5,'Périmètre tenu, rapport clair, retest inclus.'],['_mira',5,'Faille critique que deux autres avaient manquée.']]}),
+ P({id:'p2',pseudo:'K3RNEL',cat:'EXPLOITS',tagline:'Exploitation binaire, pwn, élévation de privilèges',rate:1200,unit:'/mission',delay:7,rating:4.8,missions:21,avail:'Sous 5 jours',ident:'Léa M.',loc:'Toulouse, FR',skills:['Reverse','Buffer overflow','ROP','GDB','Fuzzing'],bio:"Recherche en exploitation bas niveau. PoC documentés, remédiation proposée, jamais un crash sans chaîne démontrée.",folio:[['PWN-LAB-07','PoC ROP · x86_64'],['FUZZ-2025','1,2M cas · 3 CVE candidates']],revs:[['archiviste',5,'Rigueur, PoC reproductibles.']]}),
+ P({id:'p3',pseudo:'NullRoute',cat:'GHOST',tagline:'Opsec complet, durcissement, réduction de surface',rate:640,unit:'/prestation',delay:4,rating:4.9,missions:47,avail:'Sous 24h',ident:'Sacha D.',loc:'Bruxelles, BE',skills:['Opsec','Durcissement OS','Anti-tracking','Gestion mots de passe','Audit de traces'],bio:"Je rends un individu ou une petite structure difficile à cibler. On mesure l'exposition, on coupe, on documente.",folio:[['OPSC-58','Réduction de surface · 6 semaines'],['GHOST-CLEAN','Refonte identité numérique']],revs:[['nadia_k',5,'Discret, méthodique.'],['t.roux',5,'Surface d\'exposition -80%.']]}),
+ P({id:'p4',pseudo:'Veuve_Noire',cat:'GHOST',tagline:'Suppression de données, vie privée, désinscription massive',rate:380,unit:'/lot',delay:6,rating:4.7,missions:19,avail:'Sous 72h',ident:'Inès V.',loc:'Genève, CH',verified:false,skills:['Droit à l\'effacement','Brokers de données','RGPD'],bio:"Traque et fait tomber les traces chez les courtiers de données. Procédure écrite, preuves de suppression.",folio:[['EFFACE-31','41 courtiers purgés']],revs:[['jpr',4,'Lent mais efficace.']]}),
+ P({id:'p5',pseudo:'Hermes',cat:'SHADOW',tagline:'OSINT corporate, due diligence avant signature',rate:750,unit:'/dossier',delay:6,rating:4.8,missions:28,avail:'Sous 72h',ident:'Thomas R.',loc:'Paris, FR',skills:['Due diligence','Registres','OSINT corporate','Note de synthèse'],bio:"Dossiers de contrepartie avant investissement. Sources légales, chaque affirmation sourcée et datée.",folio:[['DD-2025-09','Fintech · 3 drapeaux rouges'],['SHELL-MAP','12 sociétés-écrans']],revs:[['fond_petit',5,'A évité une acquisition douteuse.']]}),
+ P({id:'p6',pseudo:'spectre_07',cat:'SHADOW',tagline:'Enquête open source, recoupement d\'identités',rate:520,unit:'/enquête',delay:8,rating:4.6,missions:12,avail:'Sous 7 jours',ident:'Yanis A.',loc:'Marseille, FR',verified:false,skills:['OSINT','Géolocalisation','Archives','Métadonnées'],bio:"Reconstitution de chronologies et recoupement de comptes. Utile en contentieux.",folio:[['CHRONO-14','Chronologie 3 ans · 88 pièces']],revs:[['cab_verne',4,'Solide, délais.']]}),
+ P({id:'p7',pseudo:'Monolith',cat:'FORGE',tagline:'Automatisation, pipelines, scrapers résilients',rate:980,unit:'/projet',delay:9,rating:5.0,missions:41,avail:'Sous 48h',ident:'Hugo P.',loc:'Nantes, FR',skills:['Python','Scraping','Orchestration','Monitoring'],bio:"Je supprime le travail répétitif. Pipelines qui ne cassent pas au premier changement de DOM, alertes, doc de reprise.",folio:[['PIPE-77','18 sources · 0 incident'],['ORCH-4','40 scripts → DAG']],revs:[['d.sorel',5,'Livraison propre.'],['m.chen',5,'Deux mois après, tout tourne.']]}),
+ P({id:'p8',pseudo:'azur.exe',cat:'FORGE',tagline:'Backend, API, intégrations tierces',rate:700,unit:'/semaine',delay:7,rating:4.7,missions:33,avail:'Sous 5 jours',ident:'Nour S.',loc:'Lille, FR',skills:['Node.js','PostgreSQL','API','Auth','Tests'],bio:"Backends sobres, testés, documentés. Pas de dépendance inutile.",folio:[['API-19','Refonte auth · 100% couvert']],revs:[['atlas_io',5,'Sérieux, code lisible.']]}),
+ P({id:'p9',pseudo:'PortScan',cat:'ACCESS',tagline:'Audit d\'accès infrastructure, périmètre daté',rate:1450,unit:'/audit',delay:10,rating:4.9,missions:17,avail:'Sous 10 jours',ident:'Marc L.',loc:'Rennes, FR',skills:['Audit infra','Active Directory','Réseau','Rapport'],bio:"Audits d'accès sur périmètre signé. Cartographie, chemins d'attaque, remédiation priorisée.",folio:[['ACC-2025-03','AD · 4 chemins d\'attaque'],['NET-REV','220 hôtes']],revs:[['ciso_anon',5,'Périmètre respecté à la lettre.']]}),
+ P({id:'p10',pseudo:'ghostwire',cat:'ACCESS',tagline:'Tests d\'intrusion réseau autorisés, rapport court',rate:1100,unit:'/test',delay:8,rating:4.6,missions:9,avail:'Sous 7 jours',ident:'Amine T.',loc:'Bordeaux, FR',verified:false,skills:['Pentest réseau','Wi-Fi','VPN','Segmentation'],bio:"Tests ciblés sur segment réseau, lettre d'autorisation fournie. Livrable court.",folio:[['WIFI-06','3 écarts de segmentation']],revs:[['h_briand',4,'Correct, rapport bref.']]}),
+ P({id:'p11',pseudo:'Le_Curateur',cat:'UNKNOWN',tagline:'Missions non classées, cadrage sur devis',rate:2000,unit:'/mission',delay:14,rating:5.0,missions:6,avail:'Sur devis',ident:'Camille G.',loc:'Paris, FR',skills:['Cadrage','Sourcing','Coordination'],bio:"Quand la demande ne rentre dans aucune case : je cadre, je source, je coordonne. Devis après appel de 30 min.",folio:[['UNK-001','Opération multi-prestataires']],revs:[['v.maury',5,'A structuré un besoin flou en 48h.']]}),
+ P({id:'p12',pseudo:'Cendres',cat:'UNKNOWN',tagline:'Récupération de comptes, forensic léger',rate:460,unit:'/dossier',delay:5,rating:4.4,missions:14,avail:'Sous 48h',ident:'Sofia N.',loc:'Montréal, CA',verified:false,skills:['Récupération','Forensic','Chaîne de preuve'],bio:"Récupération d'accès perdus et premier niveau forensic. Chaque étape documentée.",folio:[['REC-22','14 pièces de preuve']],revs:[['oli_b',4,'A récupéré l\'essentiel.']]}),
+ P({id:'p13',pseudo:'delta_null',cat:'EXPLOITS',tagline:'Revue de code sécurisé, chasse aux secrets',rate:560,unit:'/revue',delay:6,rating:4.5,missions:8,avail:'Sous 72h',ident:'Élise F.',loc:'Strasbourg, FR',verified:false,status:'en revue',stage:1,skills:['Revue de code','Secrets','SAST'],bio:"Revue statique ciblée : secrets commités, injections, contrôles d'accès cassés. Rapport ligne par ligne.",folio:[['REV-08','Monorepo · 19 secrets exposés']],revs:[['k.roche',5,'Très bon premier passage.']]}),
+ P({id:'p14',pseudo:'OCTET',cat:'FORGE',tagline:'Intégrations no-code et connecteurs internes',rate:430,unit:'/connecteur',delay:5,rating:4.6,missions:22,avail:'Sous 48h',ident:'Rayan B.',loc:'Lyon, FR',skills:['Zapier','n8n','Webhooks','Sync'],bio:"Connecteurs entre outils qui n'ont pas été pensés pour ça. Gestion des doublons et des reprises.",folio:[['CONN-12','CRM → ERP · 60k lignes']],revs:[['p.hamon',4,'Efficace.']]}),
+ P({id:'p15',pseudo:'Le_Silence',cat:'GHOST',tagline:'Anonymisation d\'infrastructure, relais et cloisonnement',rate:720,unit:'/prestation',delay:7,rating:4.4,missions:16,avail:'Suspendu',ident:'Bastien O.',loc:'Luxembourg',verified:true,status:'suspendu',stage:3,skills:['Relais','Cloisonnement','Comptes jetables'],bio:"Cloisonnement d'activités sensibles. Comptes jetables, relais, séparation stricte des usages.",folio:[['CLOISON-09','4 usages séparés']],revs:[['ana.t',4,'Bonne architecture, support lent.']]}),
+ P({id:'p16',pseudo:'boussole',cat:'SHADOW',tagline:'Cartographie d\'écosystèmes et liens d\'affaires',rate:610,unit:'/carte',delay:9,rating:4.7,missions:11,avail:'Sous 5 jours',ident:'Malik C.',loc:'Casablanca, MA',skills:['Cartographie','Liens','Visualisation'],bio:"Cartographie des liens entre entités et personnes. Livrable visuel, sources ouvertes.",folio:[['MAP-31','42 entités reliées']],revs:[['y.guerin',5,'Lecture immédiate.']]}),
+ P({id:'p17',pseudo:'NOCTAMBULE',cat:'ACCESS',tagline:'Audit Wi-Fi et réseau physique',rate:820,unit:'/audit',delay:9,rating:4.3,missions:5,avail:'Sous 10 jours',ident:'Ivan D.',loc:'Nice, FR',verified:false,status:'en revue',stage:2,skills:['Wi-Fi','Rogue AP','Capteurs'],bio:"Audit de couverture et d'étanchéité sans fil, sur site, en horaires creux.",folio:[['WIFI-AUD-4','3 fuites de couverture']],revs:[['t.lopez',4,'Sérieux.']]}),
+ P({id:'p18',pseudo:'pixel_forge',cat:'FORGE',tagline:'Front-ends denses, tables et formulaires complexes',rate:640,unit:'/écran',delay:6,rating:4.8,missions:26,avail:'Sous 48h',ident:'Clara W.',loc:'Genève, CH',skills:['React','Tables','Accessibilité','Formulaires'],bio:"Interfaces denses et utilisables : tri, filtres, virtualisation, clavier complet.",folio:[['UI-DENSE-6','Table 200k lignes'],['FORM-11','Formulaire 40 champs']],revs:[['s.brandt',5,'Très propre.']]}),
+ P({id:'p19',pseudo:'_vermeil',cat:'UNKNOWN',tagline:'Missions grises, cadrage juridique et technique',rate:1300,unit:'/dossier',delay:12,rating:4.9,missions:4,avail:'Sur devis',ident:'Julien A.',loc:'Paris, FR',skills:['Cadrage légal','Zone grise','Rédaction'],bio:"Quand la légalité du périmètre est discutable, je rédige le cadre avant de lancer quoi que ce soit.",folio:[['GRIS-04','Note de cadrage 9 pages']],revs:[['m.roy',5,'Clarté rare.']]}),
+ P({id:'p20',pseudo:'Atlas',cat:'ACCESS',tagline:'Test d\'API et contrôle d\'autorisation',rate:930,unit:'/test',delay:7,rating:4.7,missions:13,avail:'Sous 4 jours',ident:'Diane K.',loc:'Tours, FR',skills:['API','IDOR','Autorisation','Rate limit'],bio:"Contrôle systématique des autorisations sur API. Matrice d'accès en sortie.",folio:[['AUTHZ-15','Matrice 62 routes']],revs:[['l.prevost',5,'A trouvé un IDOR majeur.']]})
+];
+
+const DEFAULT_STATE = () => ({
+  user:null,
+  providers:JSON.parse(JSON.stringify(SEED)),
+  missions:[
+    {id:'MSN-412',title:'Audit d\'accès sur API publique',cat:'ACCESS',budget:1400,delay:12,conf:'Renforcée (NDA)',desc:'Périmètre : 62 routes REST. Livrable : matrice d\'autorisation et 5 écarts.',by:'atlas_io',status:'devis en cours',at:'11:02'},
+    {id:'MSN-411',title:'Nettoyage de traces chez 30 courtiers',cat:'GHOST',budget:400,delay:15,conf:'Scellée (périmètre masqué)',desc:'Identité personnelle exposée. Procédure et preuves attendues.',by:'nadia_k',status:'en cours',at:'09:47'},
+    {id:'MSN-409',title:'Scraper résilient, 12 sources',cat:'FORGE',budget:1100,delay:20,conf:'Standard',desc:'Sources listées en annexe. Alertes et doc de reprise exigées.',by:'d.sorel',status:'devis reçu',at:'hier'},
+    {id:'MSN-407',title:'Due diligence contrepartie',cat:'SHADOW',budget:800,delay:10,conf:'Renforcée (NDA)',desc:'Société cible et 3 dirigeants. Note de synthèse 8 pages.',by:'fond_petit',status:'clôturée',at:'hier'},
+    {id:'MSN-405',title:'Revue de code avant release',cat:'EXPLOITS',budget:600,delay:8,conf:'Renforcée (NDA)',desc:'Monorepo privé, 3 secrets suspects. Rapport ligne par ligne.',by:'k.roche',status:'en cours',at:'lun.'},
+    {id:'MSN-402',title:'Durcissement poste + 2 comptes mail',cat:'GHOST',budget:640,delay:7,conf:'Standard',desc:'Poste unique, deux comptes. Cadrage écrit avant intervention.',by:'ana.t',status:'en cours',at:'dim.'},
+    {id:'MSN-398',title:'Challenge CTF interne, 12 équipes',cat:'EXPLOITS',budget:1800,delay:25,conf:'Standard',desc:'3 niveaux, scoreboard, debrief. Infrastructure fournie.',by:'v.maury',status:'clôturée',at:'ven.'},
+    {id:'MSN-395',title:'Cartographie de liens, 40 entités',cat:'SHADOW',budget:650,delay:14,conf:'Scellée (périmètre masqué)',desc:'Livrable visuel attendu, sources ouvertes uniquement.',by:'y.guerin',status:'clôturée',at:'jeu.'},
+    {id:'MSN-391',title:'Connecteur CRM → ERP, reprise sur doublons',cat:'FORGE',budget:450,delay:9,conf:'Standard',desc:'60k lignes, gestion des doublons obligatoire.',by:'p.hamon',status:'clôturée',at:'mer.'}
+  ],
+  orders:[
+    {id:'CMD-3312',pid:'p12',by:'oli_b',brief:'Récupération de deux comptes perdus, chaîne de preuve exigée.',amount:460,status:'litige',at:'lun.',deliverables:[{name:'rec-22-rapport.pdf',hash:'9f3ac41d7b20e8a1',at:'lun. 14:02',sealed:true},{name:'pieces.zip',hash:'1c07be5d93a4f662',at:'mar. 09:31',sealed:true}]},
+    {id:'CMD-3308',pid:'p1',by:'portance',brief:'Audit API, périmètre 40 routes, rapport priorisé.',amount:890,status:'libéré',at:'ven.',deliverables:[{name:'audit-2024-114.pdf',hash:'7d21e0aa4c3f9812',at:'ven. 18:40',sealed:true}]},
+    {id:'CMD-3301',pid:'p7',by:'d.sorel',brief:'Pipeline 18 sources, alertes, doc de reprise.',amount:980,status:'séquestre',at:'jeu.',deliverables:[]},
+    {id:'CMD-3298',pid:'p5',by:'fond_petit',brief:'Dossier de contrepartie, 3 dirigeants.',amount:750,status:'libéré',at:'mer.',deliverables:[{name:'dd-2025-09.pdf',hash:'b48c02fd11e7a3c9',at:'mer. 11:15',sealed:true}]},
+    {id:'CMD-3290',pid:'p3',by:'nadia_k',brief:'Durcissement poste unique et deux comptes mail.',amount:640,status:'séquestre',at:'mar.',deliverables:[{name:'cadrage-opsc.pdf',hash:'2ea9f7c3b081d54a',at:'mar. 08:22',sealed:false}]},
+    {id:'CMD-3286',pid:'p2',by:'archiviste',brief:'PoC ROP sur binaire fourni, rapport.',amount:1200,status:'libéré',at:'lun.',deliverables:[{name:'pwn-lab-07.pdf',hash:'cc3109ab6e72f40d',at:'lun. 20:05',sealed:true}]},
+    {id:'CMD-3281',pid:'p20',by:'l.prevost',brief:'Matrice d\'autorisation sur 62 routes API.',amount:930,status:'séquestre',at:'dim.',deliverables:[]},
+    {id:'CMD-3277',pid:'p9',by:'ciso_anon',brief:'Audit AD, 4 chemins d\'attaque attendus.',amount:1450,status:'séquestre',at:'sam.',deliverables:[{name:'perimetre-signe.pdf',hash:'5510dca3e7f0b128',at:'sam. 10:00',sealed:true}]},
+    {id:'CMD-3270',pid:'p18',by:'s.brandt',brief:'Table virtualisée 200k lignes, tri et filtres.',amount:640,status:'libéré',at:'ven.',deliverables:[{name:'ui-dense-6.zip',hash:'8fbe2071a9d3c64e',at:'ven. 16:44',sealed:true}]},
+    {id:'CMD-3264',pid:'p14',by:'p.hamon',brief:'Connecteur CRM → ERP, reprise sur doublons.',amount:430,status:'libéré',at:'jeu.',deliverables:[{name:'conn-12.zip',hash:'3a7c98e510bf2d46',at:'jeu. 12:30',sealed:true}]},
+    {id:'CMD-3258',pid:'p16',by:'y.guerin',brief:'Cartographie 42 entités, sources ouvertes.',amount:610,status:'séquestre',at:'mer.',deliverables:[]},
+    {id:'CMD-3249',pid:'p11',by:'v.maury',brief:'Cadrage d\'une opération multi-prestataires.',amount:2000,status:'séquestre',at:'mar.',deliverables:[{name:'unk-001-cadrage.pdf',hash:'e02b71cf3a85d917',at:'mar. 15:09',sealed:true}]}
+  ],
+  threads:[
+    {id:'t1',pid:'p3',unread:2,msgs:[{from:'them',txt:'Bonjour, j\'ai lu votre besoin de durcissement. Périmètre exact ?',at:'09:12'},{from:'me',txt:'Poste unique + deux comptes mail. Budget 600.',at:'09:20'},{from:'them',txt:'Recevable. Je peux démarrer demain, cadrage écrit avant.',at:'09:24'}]},
+    {id:'t2',pid:'p7',unread:1,msgs:[{from:'them',txt:'Le scraper tourne, je vous envoie le dépôt ce soir.',at:'hier'},{from:'me',txt:'Parfait, merci. Gardez la doc de reprise à jour.',at:'hier'}]},
+    {id:'t3',pid:'p12',unread:0,msgs:[{from:'me',txt:'Le livrable est incomplet, il manque la chaîne de preuve sur le second compte.',at:'lun.'},{from:'them',txt:'Je complète cette semaine, sans supplément.',at:'lun.'},{from:'me',txt:'On ouvre un litige si rien d\'ici vendredi.',at:'mar.'}]},
+    {id:'t4',pid:'p20',unread:3,msgs:[{from:'them',txt:'Matrice livrée sur 62 routes, 4 IDOR confirmés.',at:'10:02'},{from:'them',txt:'Deux routes admin sont particulièrement exposées.',at:'10:03'},{from:'them',txt:'Je peux faire un point à 14h si utile.',at:'10:04'}]},
+    {id:'t5',pid:'p5',unread:0,msgs:[{from:'me',txt:'Merci pour le dossier, un drapeau rouge nous a fait renoncer.',at:'mer.'},{from:'them',txt:'C\'était l\'objectif. Je reste dispo pour la seconde cible.',at:'mer.'}]}
+  ],
+  reports:[
+    {id:'r1',target:'azur.exe',by:'m.chen',reason:'Délai dépassé',detail:'Livraison annoncée J-5, silence depuis 9 jours.',status:'ouvert'},
+    {id:'r2',target:'spectre_07',by:'jpr',reason:'Périmètre flou',detail:'Prestation élargie sans devis complémentaire.',status:'ouvert'},
+    {id:'r3',target:'Le_Silence',by:'ana.t',reason:'Livrable non conforme',detail:'Architecture livrée sans documentation de reprise.',status:'ouvert'},
+    {id:'r4',target:'ghostwire',by:'h_briand',reason:'Contenu trompeur',detail:'Portfolio annonce un audit AD non réalisé.',status:'traité'},
+    {id:'r5',target:'Cendres',by:'oli_b',reason:'Livrable non conforme',detail:'Chaîne de preuve incomplète sur le second compte.',status:'traité'},
+    {id:'r6',target:'delta_null',by:'k.roche',reason:'Autre',detail:'Rapport rendu hors format annoncé.',status:'ouvert'}
+  ],
+  litiges:[
+    {id:'l1',order:'CMD-3312',pid:'p12',amount:460,status:'gelé',note:'Contestation qualité : livrable incomplet, pièces manquantes.'},
+    {id:'l2',order:'CMD-3241',pid:'p6',amount:520,status:'gelé',note:'Périmètre élargi sans avenant, client refuse le complément.'},
+    {id:'l3',order:'CMD-3233',pid:'p10',amount:1100,status:'arbitré',note:'Rapport trop court : 40% remboursés, prestation conservée.'},
+    {id:'l4',order:'CMD-3220',pid:'p15',amount:720,status:'gelé',note:'Prestataire suspendu, mission interrompue à 60%.'}
+  ],
+  letters:[
+    {ref:'LET-2026-0142',order:'CMD-3277',mandant:'CISO Anon · groupe industriel',presta:'PortScan',type:'Test d\'intrusion interne (Active Directory)',assets:'ad.corp.local · 10.20.0.0/22 · 4 contrôleurs',window:'du 02/12/2026 au 12/12/2026, 20h00–06h00',tech:'Énumération, Kerberoasting, délégations, chemins d\'attaque non destructifs',hors:'Postes utilisateurs, téléphonie, sauvegardes',at:'28/11 10:00'},
+    {ref:'LET-2026-0138',order:'CMD-3281',mandant:'L. Prevost · éditeur SaaS',presta:'Atlas',type:'Test d\'autorisation API',assets:'api.prod.exemple.tld · 62 routes · 2 comptes de test',window:'du 29/11/2026 au 06/12/2026, 24h/24',tech:'IDOR, élévation horizontale et verticale, rate limit',hors:'Charge > 50 req/s, tests destructifs',at:'27/11 16:20'},
+    {ref:'LET-2026-0131',order:'CMD-3290',mandant:'Nadia K. · indépendante',presta:'NullRoute',type:'Durcissement poste de travail',assets:'1 poste macOS · 2 comptes mail',window:'du 26/11/2026 au 02/12/2026, 09h–19h',tech:'Audit de configuration, réduction de surface, anti-tracking',hors:'Réinstallation système',at:'26/11 08:45'}
+  ],
+  journal:[
+    {t:'11:04',txt:'delta_null a déposé une pièce d\'identité (en revue).'},
+    {t:'10:58',txt:'CMD-3312 est passé en litige · fonds gelés 460 €.'},
+    {t:'10:41',txt:'Atlas a livré authz-15 sur CMD-3281 (non scellé).'},
+    {t:'10:12',txt:'MSN-412 a reçu 3 devis en 40 minutes.'},
+    {t:'09:55',txt:'LET-2026-0142 générée pour CMD-3277.'},
+    {t:'09:31',txt:'Le_Silence suspendu · 2 signalements ouverts.'},
+    {t:'09:02',txt:'NOCTAMBULE passe en entretien de vérification.'},
+    {t:'08:47',txt:'CMD-3308 libéré · 890 € versés, frais 8% déduits.'}
+  ],
+  emails:[]
+});
+
+let S = load();
+function load(){
+  try{ const r=localStorage.getItem('blackroom_v4'); if(r){ const p=JSON.parse(r); if(p&&p.providers) return p; } }catch(e){}
+  return DEFAULT_STATE();
+}
+function save(){ try{ localStorage.setItem('blackroom_v4', JSON.stringify(S)); }catch(e){} }
+
+/* ============ utils ============ */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hue=id=>{let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%HUES.length;return HUES[h];};
+const stars=r=>'<span class="stars">'+'★'.repeat(Math.round(r))+'☆'.repeat(5-Math.round(r))+'</span>';
+const money=n=>n.toLocaleString('fr-FR')+' €';
+const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const h16=()=>Array.from({length:16},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+const rnum=(a,b)=>Math.floor(a+Math.random()*(b-a));
+
+function toast(t,b){
+  const d=document.createElement('div'); d.className='toast'; d.innerHTML='<b>'+esc(t)+'</b><br>'+esc(b);
+  document.getElementById('toasts').appendChild(d);
+  setTimeout(()=>{d.style.opacity=0;setTimeout(()=>d.remove(),300);},4200);
+}
+function mail(subject,body){
+  S.emails.unshift({subject,body,at:now()}); save(); toast('E-mail envoyé',subject);
+}
+
+/* ============ modales ============ */
+const MW=document.getElementById('modalwrap'), MD=document.getElementById('modal');
+function closeModal(){ MW.classList.remove('show'); MD.innerHTML=''; }
+MW.addEventListener('click',e=>{ if(e.target===MW) closeModal(); });
+function openModal(html){ MD.innerHTML='<button class="mclose" onclick="closeModal()">×</button>'+html; MW.classList.add('show'); }
+
+function onUserClick(){ S.user ? openModal(accountModal()) : openAuth(); }
+function openAuth(){
+  openModal(`
+    <h2>Rejoindre BlackRoom</h2>
+    <div class="sub">Pseudonyme public, identité privée scellée.</div>
+    <div class="seg" id="segrole">
+      <button class="on" onclick="pickRole('client',this)">Je cherche</button>
+      <button onclick="pickRole('prestataire',this)">Je propose</button>
+    </div>
+    <div class="field"><label>Pseudonyme public</label><input id="a-pseudo" placeholder="ex. verrou_01"></div>
+    <div class="field"><label>Identité légale (privée)</label><input id="a-ident" placeholder="Prénom N."></div>
+    <div class="field"><label>E-mail</label><input id="a-mail" placeholder="vous@domaine.tld"></div>
+    <div class="field"><label>Catégorie</label><select id="a-cat">${Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.name} — ${c.desc}</option>`).join('')}</select></div>
+    <div class="hint" style="margin-bottom:12px">L'identité légale n'est jamais publique. Elle sert à la vérification et aux litiges.</div>
+    <button class="btn" style="width:100%" onclick="doSignup()">Créer l'accès</button>`);
+  window.__role='client';
+}
+function pickRole(r,el){ window.__role=r; [...document.querySelectorAll('#segrole button')].forEach(b=>b.classList.remove('on')); el.classList.add('on'); }
+function doSignup(){
+  const pseudo=(document.getElementById('a-pseudo').value||'').trim();
+  const ident=(document.getElementById('a-ident').value||'').trim();
+  const m=(document.getElementById('a-mail').value||'').trim();
+  if(!pseudo||!ident){ toast('Inscription','Pseudonyme et identité requis.'); return; }
+  S.user={pseudo,ident,mail:m||'non renseigné',role:window.__role||'client',cat:document.getElementById('a-cat').value,verified:false};
+  save(); closeModal(); render();
+  mail('Vérification d\'identité en cours','Pièce transmise. Délai indicatif 24h.');
+}
+function accountModal(){
+  const u=S.user;
+  return `<h2>${esc(u.pseudo)}</h2>
+    <div class="sub">${u.role==='prestataire'?'Compte prestataire':'Compte client'} · ${u.verified?'vérifié':'en attente'}</div>
+    <div class="kv"><span>Identité privée</span><span>${esc(u.ident)}</span></div>
+    <div class="kv"><span>E-mail</span><span>${esc(u.mail)}</span></div>
+    <div class="kv"><span>Catégorie</span><span>${CATS[u.cat].name}</span></div>
+    <div class="sep"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="verifyMe()">${u.verified?'Re-vérifier':'Faire vérifier'}</button>
+      <button class="btn2" onclick="logout()">Déconnexion</button>
+    </div>`;
+}
+function verifyMe(){ S.user.verified=true; save(); closeModal(); render(); mail('Identité vérifiée','Badge actif sur votre profil.'); }
+function logout(){ S.user=null; save(); closeModal(); render(); }
+
+function openRules(){
+  openModal(`<h2>Règles du marché</h2><div class="sub">BlackRoom n'héberge pas de contenu, seulement des engagements.</div>
+    <div class="row"><span>1. Périmètre daté et signé</span><span class="pill">obligatoire</span></div>
+    <div class="row"><span>2. Lettre d'autorisation pour tout test d'accès</span><span class="pill">obligatoire</span></div>
+    <div class="row"><span>3. Paiement sous séquestre jusqu'à validation</span><span class="pill vio">protégé</span></div>
+    <div class="row"><span>4. Sources légales uniquement en Shadow</span><span class="pill">contrôlé</span></div>
+    <div class="row"><span>5. Signalement sous 48h, litige arbitré sous 5 jours</span><span class="pill">modéré</span></div>
+    <div class="sep"></div>
+    <div class="hint">Deux signalements ouverts = suspension le temps de l'audit. Les fonds gelés le restent jusqu'à décision.</div>`);
+}
+function openReport(){
+  if(!S.user){ openAuth(); return; }
+  openModal(`<h2>Signaler un contenu</h2><div class="sub">Traitement sous 48h.</div>
+    <div class="field"><label>Cible</label><select id="r-target">${S.providers.map(p=>`<option>${esc(p.pseudo)}</option>`).join('')}</select></div>
+    <div class="field"><label>Motif</label><select id="r-reason"><option>Périmètre flou</option><option>Délai dépassé</option><option>Livrable non conforme</option><option>Contenu trompeur</option><option>Autre</option></select></div>
+    <div class="field"><label>Détail</label><textarea id="r-detail" placeholder="Faits, dates, pièces."></textarea></div>
+    <button class="btn" style="width:100%" onclick="submitReport()">Transmettre</button>`);
+}
+function submitReport(){
+  S.reports.unshift({id:'r'+Date.now(),target:document.getElementById('r-target').value,
+    by:S.user.pseudo,reason:document.getElementById('r-reason').value,
+    detail:document.getElementById('r-detail').value.trim()||'—',status:'ouvert'});
+  save(); closeModal();
+  mail('Signalement enregistré','Dossier transmis à la modération. Réponse sous 48h.');
+  render();
+}
+
+/* ============ routeur ============ */
+function go(r){ location.hash='#'+r; }
+function route(){
+  const parts=(location.hash||'#/').slice(1).split('/').filter(Boolean);
+  [...document.querySelectorAll('#nav a')].forEach(a=>a.classList.toggle('on',a.dataset.r==='/'+(parts[0]||'')));
+  const v=document.getElementById('view');
+  const k=parts[0];
+  if(k==='p'&&parts[1]) v.innerHTML=viewProfil(parts[1]);
+  else if(k==='explorer') v.innerHTML=viewExplorer();
+  else if(k==='publier') v.innerHTML=viewPublier();
+  else if(k==='messages') v.innerHTML=viewMessages(parts[1]);
+  else if(k==='dashboard') v.innerHTML=viewDashboard();
+  else if(k==='admin') v.innerHTML=viewAdmin();
+  else if(k==='onboarding') v.innerHTML=viewOnboarding();
+  else if(k==='lettre') v.innerHTML=viewLettre();
+  else if(k==='coffre') v.innerHTML=viewCoffre(parts[1]);
+  else if(k==='tech') v.innerHTML=viewTech();
+  else v.innerHTML=viewHome();
+  document.getElementById('msgdot').classList.toggle('show',S.threads.some(t=>t.unread>0));
+  document.getElementById('userbtn').textContent=S.user?S.user.pseudo.slice(0,2).toUpperCase():'?';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function render(){ route(); }
+window.addEventListener('hashchange',route);
+
+/* ============ cartes & accueil ============ */
+function card(p){
+  return `<div class="card" onclick="go('/p/${p.id}')">
+    <div class="cardtop"><span class="tag mono">${CATS[p.cat].code}</span>
+      <span class="price">${money(p.rate)}<span class="dim" style="font-size:10px">${p.unit}</span></span></div>
+    <div class="thumb mono">PORTFOLIO · ${p.folio.length} PIÈCE${p.folio.length>1?'S':''}</div>
+    <h3>${esc(p.tagline)}</h3>
+    <div class="desc">${esc(p.bio)}</div>
+    <div class="meta"><span>${p.delay} j de délai</span><span>${p.missions} missions</span></div>
+    <div class="meta" style="margin-bottom:0">${stars(p.rating)}<span>${p.rating.toFixed(1)} (${p.revs.length})</span></div>
+    <div class="cardfoot">
+      <div class="ava" style="background:${hue(p.id)}">${p.pseudo.slice(0,1).toUpperCase()}</div>
+      <span class="nm">${esc(p.pseudo)} ${p.verified?'<span class="verified">vérifié</span>':''}</span>
+      <span class="ord">${p.status==='actif'?esc(p.avail):esc(p.status)}</span>
+    </div></div>`;
+}
+function viewHome(){
+  const pop=[...S.providers].filter(p=>p.status==='actif').sort((a,b)=>b.missions-a.missions).slice(0,4);
+  return `<div class="banner"><span class="mono">SÉQUESTRE</span><span>Fonds bloqués jusqu'à validation du livrable. Litige tranché sous 5 jours, remboursement intégral si non-conformité constatée.</span></div>
+  <section class="hero">
+    <div class="kicker mono">ACCÈS SUR VÉRIFICATION · 6 CATÉGORIES</div>
+    <h1>Le marché privé des talents<br>qui ne se montrent pas.</h1>
+    <p>Prestataires vérifiés en cybersécurité, confidentialité, investigation open source, développement et tests d'accès. Pseudonymes publics, identités scellées, engagements datés.</p>
+    <div class="herorow">
+      <button class="btn" onclick="go('/explorer')">Explorer le catalogue</button>
+      <button class="btn2" onclick="go('/publier')">Publier une mission</button>
+      <button class="btn2" onclick="go('/onboarding')">Devenir prestataire</button>
+    </div>
+  </section>
+  <div class="searchbar">
+    <input id="homeq" placeholder="Compétence, pseudo, code…" onkeydown="if(event.key==='Enter')homeSearch()">
+    <button class="btn" onclick="homeSearch()">Chercher</button>
+  </div>
+  <div class="chips">${Object.entries(CATS).map(([k,c])=>`<button class="chip" onclick="go('/explorer?c=${k}')"><span class="mono">${c.code}</span> ${c.name}</button>`).join('')}</div>
+  <div class="sec-title"><h2>Les plus sollicités</h2><a class="lnk" href="#/explorer">Tout voir</a></div>
+  <div class="grid">${pop.map(card).join('')}</div>
+  <div class="sep"></div>
+  <div class="panel"><h2>Flux du marché</h2><div class="journal">
+    ${S.journal.map(j=>`<div class="jr"><span class="tm mono">${esc(j.t)}</span><span>${esc(j.txt)}</span></div>`).join('')}
+  </div></div>
+  <div class="sep"></div>
+  <div class="grid3">${Object.entries(CATS).map(([k,c])=>`
+    <div class="panel" style="margin:0;cursor:pointer" onclick="go('/explorer?c=${k}')">
+      <div class="mono" style="font-size:9px;color:var(--violet2)">${c.code}</div>
+      <h3 style="margin:5px 0 4px">${c.name}</h3>
+      <div style="font-size:10px;color:var(--muted)">${c.desc}</div></div>`).join('')}</div>
+  <div class="sep"></div>
+  <div class="panel"><h2>Déroulé d'une mission</h2>
+    ${[['01','Demande cadrée','Périmètre, budget, délai.'],['02','Devis sous séquestre','Montant bloqué, jamais versé avant validation.'],
+       ['03','Exécution tracée','Livrables horodatés et scellés.'],['04','Validation et avis','Le prestataire est payé, l\'avis publié.']]
+      .map(([n,t,d])=>`<div class="row"><span><span class="mono dim">${n}</span> &nbsp;${t}</span><span class="muted" style="font-size:11px;text-align:right;max-width:300px">${d}</span></div>`).join('')}</div>`;
+}
+function homeSearch(){ const q=document.getElementById('homeq').value.trim(); go('/explorer'+(q?'?q='+encodeURIComponent(q):'')); }
+
+/* ============ explorer ============ */
+let F={cat:'ALL',q:'',max:3000,minRate:0,maxDelay:30,sort:'pert'};
+function viewExplorer(){
+  const qs=new URLSearchParams(location.hash.split('?')[1]||'');
+  if(qs.get('c')) F.cat=qs.get('c');
+  if(qs.get('q')) F.q=qs.get('q');
+  return `<div class="banner"><span class="mono">CATALOGUE</span><span>Filtres en direct. Les profils non vérifiés sont signalés, le séquestre reste obligatoire.</span></div>
+  <div class="searchbar">
+    <input id="q" value="${esc(F.q)}" placeholder="Compétence, pseudo, code…" oninput="F.q=this.value;renderList()">
+    <select style="width:175px" onchange="F.sort=this.value;renderList()">
+      <option value="pert">Pertinence</option><option value="asc">Prix croissant</option><option value="desc">Prix décroissant</option>
+      <option value="note">Meilleure note</option><option value="delai">Délai le plus court</option></select>
+  </div>
+  <div class="chips"><button class="chip ${F.cat==='ALL'?'on':''}" onclick="F.cat='ALL';renderList()">Tout</button>
+    ${Object.entries(CATS).map(([k,c])=>`<button class="chip ${F.cat===k?'on':''}" onclick="F.cat='${k}';renderList()"><span class="mono">${c.code}</span> ${c.name}</button>`).join('')}</div>
+  <div class="filters">
+    <div><div class="srow"><span>Budget max</span><span class="mono" id="lmax">${money(F.max)}</span></div>
+      <input type="range" min="300" max="3000" step="50" value="${F.max}" oninput="F.max=+this.value;document.getElementById('lmax').textContent=F.max.toLocaleString('fr-FR')+' €';renderList()"></div>
+    <div><div class="srow"><span>Délai max</span><span class="mono" id="ldel">${F.maxDelay} j</span></div>
+      <input type="range" min="2" max="30" value="${F.maxDelay}" oninput="F.maxDelay=+this.value;document.getElementById('ldel').textContent=F.maxDelay+' j';renderList()"></div>
+    <div><div class="srow"><span>Note minimale</span><span class="mono" id="lrate">${F.minRate.toFixed(1)}</span></div>
+      <input type="range" min="0" max="5" step="0.1" value="${F.minRate}" oninput="F.minRate=+this.value;document.getElementById('lrate').textContent=(+this.value).toFixed(1);renderList()"></div>
+    <div style="display:flex;align-items:flex-end"><button class="btn2" style="width:100%" onclick="F={cat:'ALL',q:'',max:3000,minRate:0,maxDelay:30,sort:'pert'};render()">Réinitialiser</button></div>
+  </div><div id="list"></div>`;
+}
+function renderList(){
+  const el=document.getElementById('list'); if(!el) return;
+  const list=S.providers.filter(p=>{
+    if(p.status==='suspendu') return false;
+    if(F.cat!=='ALL'&&p.cat!==F.cat) return false;
+    if(p.rate>F.max||p.rating<F.minRate||p.delay>F.maxDelay) return false;
+    if(F.q){ const s=(p.pseudo+' '+p.tagline+' '+p.skills.join(' ')+' '+p.bio).toLowerCase(); if(!s.includes(F.q.toLowerCase())) return false; }
+    return true; });
+  const sorts={pert:(a,b)=>b.rating*b.missions-a.rating*a.missions,asc:(a,b)=>a.rate-b.rate,
+    desc:(a,b)=>b.rate-a.rate,note:(a,b)=>b.rating-a.rating,delai:(a,b)=>a.delay-b.delay};
+  list.sort(sorts[F.sort]||sorts.pert);
+  el.innerHTML=list.length?`<div class="meta" style="margin-bottom:10px"><span>${list.length} prestataire(s)</span></div><div class="grid">${list.map(card).join('')}</div>`
+    :`<div class="empty">Aucun profil sur ce périmètre. Élargissez le budget ou le délai.</div>`;
+}
+
+/* ============ profil ============ */
+function viewProfil(id){
+  const p=S.providers.find(x=>x.id===id);
+  if(!p) return `<div class="empty">Profil introuvable.</div>`;
+  return `<div class="banner"><span class="mono">${CATS[p.cat].code}</span><span>${CATS[p.cat].desc}</span></div>
+  <div class="profilhead">
+    <div class="bigava" style="background:${hue(p.id)}">${p.pseudo.slice(0,1).toUpperCase()}</div>
+    <div style="flex:1"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <h1 style="font-size:22px">${esc(p.pseudo)}</h1>
+      ${p.verified?'<span class="verified">identité vérifiée</span>':'<span class="pill warn">non vérifié</span>'}
+      ${p.status!=='actif'?`<span class="pill err">${esc(p.status)}</span>`:''}</div>
+      <div class="muted" style="font-size:12px;margin-top:3px">${esc(p.tagline)}</div>
+      <div class="mono dim" style="font-size:10px;margin-top:6px">${esc(p.loc)} · ${p.missions} missions · réponse ${esc(p.avail)}</div></div>
+  </div>
+  <div class="lock"><span>Identité légale ${S.user?'révélée':'scellée'}</span>
+    <span class="mono" style="color:var(--violet2)">${S.user?esc(p.ident):'•••• ••••'}</span>
+    ${S.user?'':'<button class="chip" onclick="openAuth()">Déverrouiller</button>'}</div>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><div class="v mono">${money(p.rate)}</div><div class="l">${esc(p.unit)}</div></div>
+    <div class="stat"><div class="v mono">${p.delay} j</div><div class="l">délai moyen</div></div>
+    <div class="stat"><div class="v mono">${p.rating.toFixed(1)}</div><div class="l">note · ${p.revs.length} avis</div></div>
+  </div>
+  <div class="panel"><h2>Périmètre</h2><div style="font-size:12px;color:#b8b3ca">${esc(p.bio)}</div></div>
+  <div class="panel"><h2>Compétences</h2><div class="chips" style="margin:0">${p.skills.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></div>
+  <div class="panel"><h2>Portfolio</h2>${p.folio.map(([c,l])=>`<div class="thumb big mono">${esc(c)}<div style="font-size:10px;color:var(--muted);letter-spacing:0;margin-top:5px">${esc(l)}</div></div>`).join('')}</div>
+  <div class="panel"><h2>Avis clients</h2>${p.revs.length?p.revs.map(([b,n,t])=>`
+    <div style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;justify-content:space-between">
+    <span class="mono" style="font-size:11px">${esc(b)}</span>${stars(n)}</div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(t)}</div></div>`).join(''):'<div class="muted" style="font-size:12px">Aucun avis.</div>'}</div>
+  <div class="panel"><h2>Commander</h2>
+    <div class="field"><label>Brief</label><textarea id="o-brief" placeholder="Périmètre, dates, livrable attendu."></textarea></div>
+    <div class="kv"><span>Montant bloqué sous séquestre</span><span class="mono">${money(p.rate)}</span></div>
+    <div class="kv" style="border-bottom:none"><span>Libération</span><span>à validation du livrable</span></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn" style="flex:1" onclick="order('${p.id}')">Commander sous séquestre</button>
+      <button class="btn2" onclick="contact('${p.id}')">Message</button>
+      <button class="btn2" onclick="openReport()">Signaler</button></div>
+  </div>
+  <div class="panel"><h2>Laisser un avis</h2>
+    <div class="formrow"><div><label>Note</label><select id="rv-n"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <div><label>Vérification</label><input disabled value="après commande"></div></div>
+    <div class="field"><label>Commentaire</label><input id="rv-t" placeholder="Ce qui a tenu, ce qui a manqué."></div>
+    <button class="btn2" onclick="addReview('${p.id}')">Publier l'avis</button></div>`;
+}
+function order(id){
+  if(!S.user){ openAuth(); return; }
+  const p=S.providers.find(x=>x.id===id);
+  const brief=(document.getElementById('o-brief').value||'').trim()||'Brief non détaillé.';
+  const oid='CMD-'+rnum(3000,3600);
+  S.orders.unshift({id:oid,pid:p.id,by:S.user.pseudo,brief,amount:p.rate,status:'séquestre',at:now(),deliverables:[]});
+  p.missions++; save();
+  mail('Commande sous séquestre',p.pseudo+' · '+money(p.rate)+' bloqués · '+oid);
+  go('/dashboard');
+}
+function addReview(id){
+  if(!S.user){ openAuth(); return; }
+  const p=S.providers.find(x=>x.id===id);
+  const n=+document.getElementById('rv-n').value;
+  const t=(document.getElementById('rv-t').value||'').trim()||'Sans commentaire.';
+  p.revs.unshift([S.user.pseudo,n,t]);
+  p.rating=Math.round((p.rating*(p.revs.length-1)+n)/p.revs.length*10)/10;
+  save(); render(); mail('Avis publié','Votre avis sur '+p.pseudo+' est en ligne.');
+}
+function contact(id){
+  if(!S.user){ openAuth(); return; }
+  let t=S.threads.find(x=>x.pid===id);
+  if(!t){ t={id:'t'+Date.now(),pid:id,unread:0,msgs:[]}; S.threads.unshift(t); save(); }
+  go('/messages/'+t.id);
+}
+
+/* ============ publier ============ */
+function viewPublier(){
+  if(!S.user) return `<div class="banner"><span class="mono">ACCÈS</span><span>Connectez-vous pour publier.</span></div>
+    <div class="panel"><h2>Publier une mission</h2><button class="btn" onclick="openAuth()">Créer un accès</button></div>`;
+  return `<div class="banner"><span class="mono">MISSION</span><span>Devis sous 24h par les prestataires de la catégorie. Montant sous séquestre jusqu'à validation.</span></div>
+  <h1 style="margin-bottom:14px">Publier une mission</h1>
+  <div class="panel">
+    <div class="field"><label>Titre</label><input id="m-title" placeholder="ex. Audit d'accès sur périmètre web"></div>
+    <div class="formrow">
+      <div><label>Catégorie</label><select id="m-cat">${Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.name} — ${c.desc}</option>`).join('')}</select></div>
+      <div><label>Budget (€)</label><input id="m-budget" type="number" min="50" step="50" placeholder="800"></div></div>
+    <div class="formrow">
+      <div><label>Délai (jours)</label><input id="m-delay" type="number" min="1" max="90" placeholder="7"></div>
+      <div><label>Confidentialité</label><select id="m-conf"><option>Standard</option><option>Renforcée (NDA)</option><option>Scellée (périmètre masqué)</option></select></div></div>
+    <div class="field"><label>Périmètre et livrable</label><textarea id="m-desc" placeholder="Inclus, exclu, format du livrable."></textarea></div>
+    <div class="field"><label>Autorisation d'accès</label><select id="m-auth"><option>Oui — lettre signée fournie</option><option>Non nécessaire</option><option>À établir ensemble</option></select></div>
+    <div class="hint" style="margin-bottom:12px">Toute mission de test d'accès sans autorisation écrite est réputée hors périmètre.</div>
+    <button class="btn" style="width:100%" onclick="publish()">Publier et lancer les devis</button></div>`;
+}
+function publish(){
+  const title=(document.getElementById('m-title').value||'').trim();
+  if(!title){ toast('Mission','Un titre est requis.'); return; }
+  const m={id:'MSN-'+rnum(100,999),title,cat:document.getElementById('m-cat').value,
+    budget:+document.getElementById('m-budget').value||500,delay:+document.getElementById('m-delay').value||7,
+    conf:document.getElementById('m-conf').value,desc:(document.getElementById('m-desc').value||'').trim()||'—',
+    by:S.user.pseudo,status:'devis en cours',at:now()};
+  S.missions.unshift(m); save();
+  mail('Mission publiée · '+m.id,'Diffusion aux prestataires de la catégorie. Devis attendus sous 24h.');
+  go('/dashboard');
+}
+
+/* ============ messagerie ============ */
+function viewMessages(tid){
+  if(!S.user) return `<div class="banner"><span class="mono">ACCÈS</span><span>Messagerie réservée aux comptes.</span></div><div class="panel"><button class="btn" onclick="openAuth()">Créer un accès</button></div>`;
+  if(tid){
+    const t=S.threads.find(x=>x.id===tid); if(!t) return `<div class="empty">Fil introuvable.</div>`;
+    const p=S.providers.find(x=>x.id===t.pid)||{pseudo:'inconnu',id:'x'};
+    t.unread=0; save();
+    return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div style="display:flex;gap:9px;align-items:center"><button class="chip" onclick="go('/messages')">←</button>
+      <div><h2>${esc(p.pseudo)}</h2><div class="mono dim" style="font-size:10px">fil ${t.id.toUpperCase()} · conservé comme pièce</div></div></div>
+      <button class="chip" onclick="go('/p/${p.id}')">Profil</button></div>
+    <div class="panel" style="min-height:200px">${t.msgs.length?t.msgs.map(m=>`<div class="msg ${m.from==='me'?'me':'them'}"><div class="bub">${esc(m.txt)}<div class="stamp">${esc(m.at)}</div></div></div>`).join(''):'<div class="muted" style="font-size:12px">Démarrez l\'échange.</div>'}</div>
+    <div class="searchbar"><input id="msg-in" placeholder="Écrire…" onkeydown="if(event.key==='Enter')send('${t.id}')"><button class="btn" onclick="send('${t.id}')">Envoyer</button></div>
+    <div class="hint">Les échanges servent de preuve en cas de litige.</div>`;
+  }
+  return `<div class="banner"><span class="mono">MESSAGERIE</span><span>Échanges horodatés, conservés comme pièces.</span></div>
+  <h1 style="margin-bottom:14px">Messagerie</h1>
+  ${S.threads.length?S.threads.map(t=>{const p=S.providers.find(x=>x.id===t.pid)||{pseudo:'inconnu',id:'x'};
+    const last=t.msgs[t.msgs.length-1];
+    return `<div class="thread" onclick="go('/messages/${t.id}')">
+      <div class="ava" style="width:28px;height:28px;font-size:10px;background:${hue(p.id)}">${p.pseudo.slice(0,1).toUpperCase()}</div>
+      <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between">
+        <span style="font-size:12px">${esc(p.pseudo)}</span><span class="mono dim" style="font-size:10px">${last?esc(last.at):''}</span></div>
+        <div class="muted" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${last?esc(last.txt):'—'}</div></div>
+      ${t.unread?`<span class="pill vio">${t.unread}</span>`:''}</div>`;}).join(''):'<div class="empty">Aucun fil.</div>'}`;
+}
+function send(tid){
+  const inp=document.getElementById('msg-in'); const txt=inp.value.trim(); if(!txt) return;
+  const t=S.threads.find(x=>x.id===tid); t.msgs.push({from:'me',txt,at:now()}); inp.value=''; save(); render();
+  setTimeout(()=>{
+    t.msgs.push({from:'them',txt:'Bien reçu. Je reviens vers vous avec un devis cadré.',at:now()});
+    if(!location.hash.includes(tid)) t.unread++;
+    save(); location.hash.includes(tid)?render():document.getElementById('msgdot').classList.add('show');
+  },1100);
+}
+
+/* ============ tableau de bord ============ */
+function viewDashboard(){
+  if(!S.user) return `<div class="banner"><span class="mono">ACCÈS</span><span>Tableau de bord réservé aux comptes.</span></div><div class="panel"><button class="btn" onclick="openAuth()">Créer un accès</button></div>`;
+  const revenue=S.orders.filter(o=>o.status==='libéré').reduce((s,o)=>s+o.amount,0);
+  const escrow=S.orders.filter(o=>o.status==='séquestre').reduce((s,o)=>s+o.amount,0);
+  return `<h1 style="margin-bottom:14px">Tableau de bord</h1>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><div class="v mono">${money(escrow)}</div><div class="l">sous séquestre</div></div>
+    <div class="stat"><div class="v mono">${money(revenue)}</div><div class="l">libéré</div></div>
+    <div class="stat"><div class="v mono">${S.missions.length}</div><div class="l">missions</div></div></div>
+  <div class="panel"><h2>Missions</h2>${S.missions.length?S.missions.map(m=>`
+    <div class="row"><div><div>${esc(m.title)}</div>
+    <div class="mono dim" style="font-size:10px">${m.id} · ${CATS[m.cat].code} · ${money(m.budget)} · ${m.delay} j · ${esc(m.conf)}</div></div>
+    <span class="pill ${m.status==='clôturée'?'ok':'warn'}">${esc(m.status)}</span></div>`).join(''):'<div class="muted" style="font-size:12px">Aucune mission.</div>'}</div>
+  <div class="panel"><h2>Commandes</h2>${S.orders.length?S.orders.map(o=>{
+    const p=S.providers.find(x=>x.id===o.pid)||{pseudo:'—'};
+    return `<div class="row"><div><div>${esc(p.pseudo)} <span class="mono dim" style="font-size:10px">${o.id}</span></div>
+      <div class="muted" style="font-size:11px">${esc(o.brief)}</div></div>
+      <div style="text-align:right"><div class="mono">${money(o.amount)}</div>
+      <span class="pill ${o.status==='libéré'?'ok':o.status==='litige'?'err':'warn'}">${o.status}</span></div>
+      <div style="display:flex;gap:5px">
+        ${o.status==='séquestre'?`<button class="chip" onclick="release('${o.id}')">Valider</button>`:''}
+        <button class="chip" onclick="go('/coffre/${o.id}')">Coffre</button></div></div>`;
+    }).join(''):'<div class="muted" style="font-size:12px">Aucune commande.</div>'}</div>
+  <div class="panel"><h2>Revenus</h2>
+    <div class="kv"><span>Net après frais 8%</span><span class="mono">${money(Math.round(revenue*0.92))}</span></div>
+    <div class="kv"><span>Prochain versement</span><span>J+3 après validation</span></div>
+    <div class="kv" style="border-bottom:none"><span>Statut</span><span class="pill ${S.user.verified?'ok':'warn'}">${S.user.verified?'vérifié':'à vérifier'}</span></div></div>
+  <div class="panel"><h2>Notifications e-mail</h2>
+    ${S.emails.length?S.emails.slice(0,8).map(e=>`<div class="row"><span>${esc(e.subject)}</span><span class="mono dim" style="font-size:10px">${esc(e.at)}</span></div>`).join(''):'<div class="muted" style="font-size:12px">Aucune.</div>'}</div>`;
+}
+function release(oid){
+  const o=S.orders.find(x=>x.id===oid); o.status='libéré'; save();
+  mail('Séquestre libéré',o.id+' · '+money(o.amount)+' versés, frais 8% déduits.'); render();
+}
+
+/* ============ coffre de livrables ============ */
+function viewCoffre(oid){
+  const o=S.orders.find(x=>x.id===oid);
+  if(!o) return `<div class="empty">Commande introuvable.</div>`;
+  const p=S.providers.find(x=>x.id===o.pid)||{pseudo:'—'};
+  return `<div class="banner"><span class="mono">COFFRE</span><span>Chaque dépôt est horodaté et empreinté (SHA-256 tronqué). Un dépôt scellé ne peut plus être remplacé.</span></div>
+  <h1 style="margin-bottom:6px">Coffre de livrables</h1>
+  <div class="mono dim" style="font-size:11px;margin-bottom:16px">${o.id} · ${esc(p.pseudo)} · ${money(o.amount)} · <span class="pill ${o.status==='libéré'?'ok':'warn'}">${o.status}</span></div>
+  <div class="panel"><h2>Dépôts</h2>
+    ${o.deliverables.length?o.deliverables.map((d,i)=>`
+      <div class="file"><div><div>${esc(d.name)}</div><div class="h mono">sha256:${esc(d.hash)}… · ${esc(d.at)}</div></div>
+        ${d.sealed?'<span class="pill ok">scellé</span>':`<button class="chip" onclick="seal('${o.id}',${i})">Sceller</button>`}</div>`).join('')
+      :'<div class="muted" style="font-size:12px">Aucun dépôt.</div>'}
+    <div class="sep"></div>
+    <div class="searchbar" style="margin:0"><input id="dl-name" placeholder="nom-du-fichier.pdf"><button class="btn2" onclick="deposit('${o.id}')">Déposer</button></div>
+    <div class="hint">Simulation : le fichier n'est pas réellement stocké, seule son empreinte l'est.</div></div>
+  <div class="panel"><h2>Journal du coffre</h2>
+    <div class="journal">${o.deliverables.map(d=>`<div class="jr"><span class="tm mono">${esc(d.at)}</span><span>${esc(d.name)} — empreinte ${esc(d.hash.slice(0,8))} · ${d.sealed?'scellé':'modifiable'}</span></div>`).join('')||'<div class="muted" style="font-size:11px">Vide.</div>'}</div></div>
+  <div style="display:flex;gap:8px"><button class="btn2" onclick="go('/lettre?o=${o.id}')">Générer la lettre d'autorisation</button>
+    <button class="btn2" onclick="go('/dashboard')">Retour</button></div>`;
+}
+function deposit(oid){
+  const el=document.getElementById('dl-name');
+  const name=(el.value||'').trim()||'livrable-'+rnum(10,99)+'.pdf';
+  const o=S.orders.find(x=>x.id===oid);
+  o.deliverables.push({name,hash:h16(),at:now(),sealed:false}); el.value=''; save();
+  mail('Dépôt au coffre',name+' · empreinte enregistrée sur '+oid); render();
+}
+function seal(oid,i){
+  const o=S.orders.find(x=>x.id===oid); o.deliverables[i].sealed=true; save();
+  mail('Livrable scellé',o.deliverables[i].name+' · '+o.deliverables[i].hash.slice(0,12)+'…'); render();
+}
+
+/* ============ lettre d'autorisation ============ */
+let L={};
+function viewLettre(){
+  const qs=new URLSearchParams(location.hash.split('?')[1]||'');
+  if(qs.get('o')) L.order=qs.get('o');
+  const o=S.orders.find(x=>x.id===L.order);
+  const p=o?S.providers.find(x=>x.id===o.pid):null;
+  return `<div class="banner"><span class="mono">AUTORISATION</span><span>Sans ce document signé, un test d'accès est hors périmètre. Il est généré depuis la commande et versé au coffre.</span></div>
+  <h1 style="margin-bottom:14px">Lettre d'autorisation</h1>
+  <div class="panel">
+    <div class="formrow">
+      <div><label>Commande</label><select id="l-order" onchange="L.order=this.value;render()">
+        ${S.orders.map(x=>{const px=S.providers.find(y=>y.id===x.pid)||{pseudo:'—'};
+          return `<option value="${x.id}" ${L.order===x.id?'selected':''}>${x.id} · ${esc(px.pseudo)}</option>`;}).join('')}</select></div>
+      <div><label>Type d'intervention</label><select id="l-type">
+        <option>Test d'intrusion externe</option><option>Test d'intrusion interne</option>
+        <option>Test d'autorisation API</option><option>Audit Wi-Fi</option>
+        <option>Recherche open source (OSINT)</option><option>Durcissement / opsec</option></select></div></div>
+    <div class="field"><label>Mandant (entité ou personne)</label><input id="l-mandant" placeholder="Raison sociale ou nom"></div>
+    <div class="field"><label>Actifs autorisés</label><input id="l-assets" placeholder="domaine.tld · 10.0.0.0/24 · 2 comptes de test"></div>
+    <div class="formrow">
+      <div><label>Début</label><input id="l-from" type="date" value="2026-12-02"></div>
+      <div><label>Fin</label><input id="l-to" type="date" value="2026-12-12"></div></div>
+    <div class="field"><label>Plage horaire</label><input id="l-hours" value="20h00–06h00 (heures creuses)"></div>
+    <div class="field"><label>Techniques autorisées</label><textarea id="l-tech" placeholder="Énumération, exploitation non destructive, capture de preuves.">Énumération, exploitation non destructive, capture de preuves</textarea></div>
+    <div class="field"><label>Hors périmètre</label><textarea id="l-hors" placeholder="Postes utilisateurs, téléphonie, sauvegardes.">Postes utilisateurs, téléphonie, sauvegardes</textarea></div>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="genLetter()">Générer le document</button>
+      <button class="btn2" onclick="copyLetter()">Copier</button>
+      <button class="btn2" onclick="downloadLetter()">Télécharger</button></div>
+    ${p?`<div class="hint">Prestataire : ${esc(p.pseudo)} · identité vérifiée en privé.</div>`:''}</div>
+  <div id="l-out"></div>`;
+}
+function buildLetter(){
+  const o=S.orders.find(x=>x.id===(L.order||''))||{id:'—',amount:0};
+  const p=o.pid?S.providers.find(x=>x.id===o.pid):null;
+  const g=id=>(document.getElementById(id)?.value||'—');
+  const ref='LET-2026-'+String(rnum(1000,1999));
+  L.ref=ref;
+  const txt=
+`LETTRE D'AUTORISATION D'INTERVENTION
+Référence : ${ref}
+Dossier marché : ${o.id} — montant séquestré ${money(o.amount)}
+
+MANDANT
+Entité : ${g('l-mandant')}
+Représentée par : ${S.user?S.user.pseudo:'—'}
+Contact : ${S.user?S.user.mail:'—'}
+
+MANDATAIRE
+Prestataire : ${p?p.pseudo:'—'}
+Identité légale vérifiée : ${p&&p.verified?'oui':'en cours'}
+Catégorie : ${p?CATS[p.cat].name:'—'}
+
+PÉRIMÈTRE AUTORISÉ
+Type : ${g('l-type')}
+Actifs : ${g('l-assets')}
+Fenêtre : du ${g('l-from')} au ${g('l-to')}, ${g('l-hours')}
+Techniques : ${g('l-tech')}
+Hors périmètre : ${g('l-hors')}
+
+CLAUSES
+1. Le mandataire agit pour le compte du mandant sur les seuls actifs listés.
+2. Les techniques non destructives sont autorisées ; toute action susceptible d'interrompre un service fait l'objet d'un accord préalable.
+3. Les données collectées restent la propriété du mandant et sont détruites 90 jours après remise du rapport, sauf obligation légale.
+4. Le mandataire s'engage à la confidentialité et à ne pas réutiliser les éléments découverts hors mission.
+5. Toute sortie de périmètre est signalée sous 24h et couverte par avenant.
+6. La présente autorisation prend effet à la date de début et expire à la date de fin, sauf prolongation écrite.
+
+FAIT LE ${new Date().toLocaleDateString('fr-FR')}
+
+Pour le mandant                    Pour le mandataire
+${'_______________________'}        ${'_______________________'}
+${g('l-mandant')}                  ${p?p.pseudo:''}
+
+— Document généré par BlackRoom · à contresigner avant intervention —`;
+  return txt;
+}
+function genLetter(){
+  const o=S.orders.find(x=>x.id===L.order);
+  if(o) o.deliverables.push({name:'autorisation-'+L.ref+'.txt',hash:h16(),at:now(),sealed:true});
+  save();
+  const txt=buildLetter();
+  document.getElementById('l-out').innerHTML=`<div class="panel"><h2>Document</h2>
+    <div class="letter" id="l-text">${esc(txt)}</div>
+    <div class="hint" style="margin-top:8px">Versé automatiquement au coffre de ${o?o.id:'la commande'}, scellé.</div></div>`;
+  mail('Lettre d\'autorisation générée',L.ref+' · versée au coffre, scellée.');
+}
+function copyLetter(){
+  const el=document.getElementById('l-text'); if(!el){ toast('Copie','Générez le document d\'abord.'); return; }
+  navigator.clipboard?.writeText(el.textContent); toast('Copié','Document dans le presse-papiers.');
+}
+function downloadLetter(){
+  const el=document.getElementById('l-text'); if(!el){ toast('Export','Générez le document d\'abord.'); return; }
+  const b=new Blob([el.textContent],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(b);
+  a.download=(L.ref||'autorisation')+'.txt'; a.click();
+  toast('Export',a.download+' téléchargé.');
+}
+
+/* ============ onboarding prestataire ============ */
+let W={step:1,docs:[]};
+function viewOnboarding(){
+  if(!S.user) return `<div class="banner"><span class="mono">ACCÈS</span><span>Créez un compte pour candidater.</span></div>
+    <div class="panel"><h2>Devenir prestataire</h2><button class="btn" onclick="openAuth()">Créer un accès</button></div>`;
+  return `<div class="banner"><span class="mono">CANDIDATURE</span><span>Trois étapes. Le profil reste invisible au catalogue jusqu'à validation de l'entretien.</span></div>
+  <div class="wiz">${[1,2,3].map(i=>`<div class="step ${W.step>=i?'on':''}"></div>`).join('')}</div>
+  <div class="mono dim" style="font-size:10px;margin-bottom:8px">ÉTAPE ${W.step} / 3</div>
+  ${W.step===1?`
+    <h1 style="margin-bottom:12px">Identité et pièce</h1>
+    <div class="panel">
+      <div class="field"><label>Nom légal complet (privé)</label><input id="w-ident" placeholder="Prénom Nom"></div>
+      <div class="field"><label>Pièce d'identité</label>
+        <div class="drop" onclick="document.getElementById('w-file').click()">Déposer un scan (JPG, PNG, PDF) — 5 Mo max</div>
+        <input type="file" id="w-file" style="display:none" onchange="wizFile(this)">
+        <div id="w-files">${W.docs.map(d=>`<div class="file"><div>${esc(d.name)}<div class="h mono">sha256:${esc(d.hash)}…</div></div><span class="pill ok">reçu</span></div>`).join('')}</div>
+        <div class="hint">Recto seul suffit. L'empreinte est conservée, pas l'image.</div></div>
+      <div class="hint">Sans pièce, la candidature reste en brouillon.</div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn" style="flex:1" onclick="wizNext(2)">Continuer</button></div>`
+  :W.step===2?`
+    <h1 style="margin-bottom:12px">Compétences et portfolio</h1>
+    <div class="panel">
+      <div class="field"><label>Catégorie</label><select id="w-cat">${Object.entries(CATS).map(([k,c])=>`<option value="${k}">${c.name} — ${c.desc}</option>`).join('')}</select></div>
+      <div class="field"><label>Accroche</label><input id="w-tag" placeholder="Une phrase, concrète."></div>
+      <div class="field"><label>Compétences (séparées par virgule)</label><input id="w-skills" placeholder="OSINT, registres, note de synthèse"></div>
+      <div class="field"><label>Périmètre</label><textarea id="w-bio" placeholder="Ce que vous faites, ce que vous refusez."></textarea></div>
+      <div class="field"><label>Référence de portfolio</label><input id="w-folio" placeholder="CODE-12 · description courte"></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn2" onclick="wizNext(1)">Retour</button>
+      <button class="btn" style="flex:1" onclick="wizNext(3)">Continuer</button></div>`
+  :`
+    <h1 style="margin-bottom:12px">Tarifs et disponibilité</h1>
+    <div class="panel">
+      <div class="formrow"><div><label>Tarif (€)</label><input id="w-rate" type="number" min="100" step="10" placeholder="600"></div>
+        <div><label>Unité</label><select id="w-unit"><option>/mission</option><option>/audit</option><option>/dossier</option><option>/projet</option><option>/jour</option></select></div></div>
+      <div class="formrow"><div><label>Délai moyen (jours)</label><input id="w-delay" type="number" min="1" max="60" placeholder="7"></div>
+        <div><label>Disponibilité</label><select id="w-avail"><option>Sous 24h</option><option>Sous 48h</option><option>Sous 72h</option><option>Sur devis</option></select></div></div>
+      <div class="field"><label>Engagement</label>
+        <div class="hint" style="margin:0">Périmètre daté, séquestre obligatoire, réponse aux signalements sous 48h.</div></div>
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn2" onclick="wizNext(2)">Retour</button>
+      <button class="btn" style="flex:1" onclick="submitOnboarding()">Envoyer la candidature</button></div>`}`;
+}
+function wizFile(inp){
+  const f=inp.files[0]; if(!f) return;
+  W.docs.push({name:f.name,hash:h16()}); save(); render();
+  toast('Pièce reçue',f.name+' · empreinte '+W.docs[W.docs.length-1].hash.slice(0,8));
+}
+function wizNext(n){ W.step=n; render(); }
+function submitOnboarding(){
+  const ident=(document.getElementById('w-ident')?.value||S.user.ident||'—');
+  const cat=document.getElementById('w-cat').value;
+  const tag=(document.getElementById('w-tag').value||'').trim()||'Prestataire en cours de vérification';
+  const skills=(document.getElementById('w-skills').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+  const bio=(document.getElementById('w-bio').value||'').trim()||'Périmètre à préciser.';
+  const folio=(document.getElementById('w-folio').value||'').trim();
+  const rate=+document.getElementById('w-rate').value||600;
+  const unit=document.getElementById('w-unit').value;
+  const delay=+document.getElementById('w-delay').value||7;
+  const avail=document.getElementById('w-avail').value;
+  const id='p'+Date.now();
+  S.providers.unshift({id,pseudo:S.user.pseudo,cat,tagline:tag,rate,unit,delay,rating:0,verified:false,
+    missions:0,avail,ident,loc:'—',skills:skills.length?skills:['à préciser'],bio,
+    folio:folio?[[folio.split('·')[0].trim(),(folio.split('·')[1]||'').trim()]]:[],revs:[],
+    status:'en revue',stage:1,docs:W.docs});
+  S.user.role='prestataire'; S.user.cat=cat; save();
+  mail('Candidature reçue','Profil en revue · étape 1/3. Entretien planifié après contrôle de la pièce.');
+  W={step:1,docs:[]};
+  toast('Candidature envoyée','Votre profil est en revue, invisible au catalogue.');
+  go('/p/'+id);
+}
+
+/* ============ administration ============ */
+let A={tab:'reports'};
+function viewAdmin(){
+  return `<div class="banner"><span class="mono">ADMIN</span><span>Vue modération. Chaque action est journalisée et notifiée aux deux parties.</span></div>
+  <h1 style="margin-bottom:14px">Administration</h1>
+  <div class="grid3" style="margin-bottom:14px">
+    <div class="stat"><div class="v mono">${S.providers.length}</div><div class="l">utilisateurs</div></div>
+    <div class="stat"><div class="v mono">${S.reports.filter(r=>r.status==='ouvert').length}</div><div class="l">signalements ouverts</div></div>
+    <div class="stat"><div class="v mono">${S.litiges.filter(l=>l.status==='gelé').length}</div><div class="l">litiges gelés</div></div></div>
+  <div class="tabs">${[['reports','Signalements'],['litiges','Litiges'],['verif','Vérifications'],['users','Utilisateurs']]
+    .map(([k,n])=>`<button class="tab ${A.tab===k?'on':''}" onclick="A.tab='${k}';render()">${n}</button>`).join('')}</div>
+  ${A.tab==='reports'?`<div class="panel"><h2>Signalements</h2>
+    ${S.reports.map(r=>`<div class="row"><div style="flex:1"><div><span class="mono">${esc(r.target)}</span> · ${esc(r.reason)}</div>
+      <div class="muted" style="font-size:11px">${esc(r.detail)} — par ${esc(r.by)}</div></div>
+      <span class="pill ${r.status==='ouvert'?'warn':'ok'}">${r.status}</span>
+      ${r.status==='ouvert'?`<button class="chip" onclick="closeReport('${r.id}')">Traiter</button>`:''}</div>`).join('')}</div>`:''}
+  ${A.tab==='litiges'?`<div class="panel"><h2>Litiges</h2>
+    ${S.litiges.map(l=>{const p=S.providers.find(x=>x.id===l.pid)||{pseudo:'—'};
+      return `<div class="row"><div style="flex:1"><div>${l.order} · ${esc(p.pseudo)} · ${money(l.amount)}</div>
+      <div class="muted" style="font-size:11px">${esc(l.note)}</div></div>
+      <span class="pill ${l.status==='gelé'?'err':'ok'}">${l.status}</span>
+      ${l.status==='gelé'?`<button class="chip" onclick="resolve('${l.id}')">Arbitrer</button>`:''}</div>`;}).join('')}</div>`:''}
+  ${A.tab==='verif'?`<div class="panel"><h2>Pipeline de vérification</h2>
+    <div class="grid" style="margin-bottom:12px">
+    ${STAGES.slice(1).map((st,i)=>`<div class="stage"><div class="st">${st.toUpperCase()}</div>
+      ${S.providers.filter(p=>p.stage===i+1&&p.status==='en revue').map(p=>`
+        <div class="item"><div>${esc(p.pseudo)}</div><div class="mono dim" style="font-size:9px">${p.docs.length} pièce(s)</div>
+        <div style="margin-top:5px"><button class="chip" onclick="advance('${p.id}')">Avancer</button></div></div>`).join('')||'<div class="dim" style="font-size:10px">—</div>'}
+      </div>`).join('')}</div>
+    <div class="mono dim" style="font-size:10px">SUSPENDUS</div>
+    ${S.providers.filter(p=>p.status==='suspendu').map(p=>`<div class="row"><span>${esc(p.pseudo)}</span>
+      <button class="chip" onclick="advance('${p.id}')">Réactiver</button></div>`).join('')||'<div class="dim" style="font-size:10px">—</div>'}</div>`:''}
+  ${A.tab==='users'?`<div class="panel"><h2>Utilisateurs</h2>
+    <table><thead><tr><th>Pseudo</th><th>Catégorie</th><th>Note</th><th>Missions</th><th>État</th><th></th></tr></thead>
+    <tbody>${S.providers.map(p=>`<tr><td>${esc(p.pseudo)}</td><td class="mono dim">${CATS[p.cat].code}</td>
+      <td>${p.rating.toFixed(1)}</td><td>${p.missions}</td>
+      <td><span class="pill ${p.status==='actif'?'ok':p.status==='suspendu'?'err':'warn'}">${esc(p.status)}</span></td>
+      <td><button class="chip" onclick="toggleVerify('${p.id}')">${p.status==='actif'?'Suspendre':'Activer'}</button></td></tr>`).join('')}</tbody></table></div>`:''}`;
+}
+function closeReport(id){ const r=S.reports.find(x=>x.id===id); r.status='traité'; save(); mail('Signalement traité',r.target+' · '+r.reason); render(); }
+function resolve(id){ const l=S.litiges.find(x=>x.id===id); l.status='arbitré'; save(); mail('Litige arbitré',l.order+' · fonds répartis après constat.'); render(); }
+function toggleVerify(id){
+  const p=S.providers.find(x=>x.id===id);
+  p.status=p.status==='actif'?'suspendu':'actif'; p.verified=p.status==='actif';
+  save(); mail('Statut modifié',p.pseudo+' · '+p.status); render();
+}
+function advance(id){
+  const p=S.providers.find(x=>x.id===id);
+  if(p.status==='suspendu'){ p.status='en revue'; p.stage=2; }
+  else if(p.stage<3){ p.stage++; if(p.stage===3){ p.status='actif'; p.verified=true; } }
+  save();
+  mail('Vérification : '+STAGES[p.stage],p.pseudo+' · étape '+p.stage+'/3');
+  render();
+}
+
+/* ============ doc technique ============ */
+let T={tab:'schema'};
+function viewTech(){
+  return `<div class="banner"><span class="mono">ARCHITECTURE</span><span>Spécification d'implémentation pour sortir du prototype : schéma, API, machine à états du séquestre.</span></div>
+  <h1 style="margin-bottom:14px">Doc technique</h1>
+  <div class="tabs">${[['schema','Schéma SQL'],['api','API'],['escrow','Séquestre'],['deploy','Déploiement']]
+    .map(([k,n])=>`<button class="tab ${T.tab===k?'on':''}" onclick="T.tab='${k}';render()">${n}</button>`).join('')}</div>
+  ${T.tab==='schema'?`<div class="panel"><h2>PostgreSQL</h2>
+<pre class="code"><span class="c">-- identité : publique d'un côté, scellée de l'autre</span>
+<span class="k">create table</span> users (
+  id            uuid <span class="k">primary key default</span> gen_random_uuid(),
+  email         citext <span class="k">unique not null</span>,
+  role          <span class="t">user_role</span> <span class="k">not null default</span> 'client',
+  status        <span class="t">user_status</span> <span class="k">not null default</span> 'pending',
+  created_at    timestamptz <span class="k">default</span> now()
+);
+
+<span class="c">-- table séparée : jamais exposée par l'API publique</span>
+<span class="k">create table</span> identities (
+  user_id       uuid <span class="k">references</span> users <span class="k">on delete cascade primary key</span>,
+  legal_name    text <span class="k">not null</span>,
+  doc_hash      bytea <span class="k">not null</span>,      <span class="c">-- sha256 de la pièce</span>
+  verified_at   timestamptz,
+  verified_by   uuid <span class="k">references</span> users
+);
+
+<span class="k">create table</span> provider_profiles (
+  user_id       uuid <span class="k">references</span> users <span class="k">primary key</span>,
+  pseudo        citext <span class="k">unique not null</span>,
+  category      <span class="t">category</span> <span class="k">not null</span>,
+  tagline       text, bio text, rate_cents int,
+  delay_days    int, availability text,
+  stage         int <span class="k">not null default</span> 0,   <span class="c">-- 0..3</span>
+  status        <span class="t">profile_status</span> <span class="k">not null default</span> 'review'
+);
+
+<span class="k">create table</span> kyc_documents (
+  id uuid <span class="k">primary key default</span> gen_random_uuid(),
+  user_id uuid <span class="k">references</span> users, kind text,
+  storage_key text, sha256 bytea <span class="k">not null</span>,
+  created_at timestamptz <span class="k">default</span> now()
+);
+
+<span class="k">create table</span> orders (
+  id            uuid <span class="k">primary key default</span> gen_random_uuid(),
+  ref           text <span class="k">unique not null</span>,
+  client_id     uuid <span class="k">references</span> users,
+  provider_id   uuid <span class="k">references</span> users,
+  amount_cents  int <span class="k">not null check</span> (amount_cents &gt; 0),
+  status        <span class="t">order_status</span> <span class="k">not null default</span> 'draft',
+  created_at    timestamptz <span class="k">default</span> now()
+);
+
+<span class="k">create table</span> escrow_transactions (
+  id uuid <span class="k">primary key default</span> gen_random_uuid(),
+  order_id uuid <span class="k">references</span> orders,
+  psp_ref text <span class="k">not null</span>,           <span class="c">-- id chez le PSP</span>
+  event <span class="t">escrow_event</span> <span class="k">not null</span>,
+  amount_cents int <span class="k">not null</span>,
+  idempotency_key text <span class="k">unique not null</span>,
+  created_at timestamptz <span class="k">default</span> now()
+);
+
+<span class="c">-- livrables : empreinte + sceau, jamais de remplacement après sceau</span>
+<span class="k">create table</span> deliverables (
+  id uuid <span class="k">primary key default</span> gen_random_uuid(),
+  order_id uuid <span class="k">references</span> orders,
+  filename text <span class="k">not null</span>, storage_key text,
+  sha256 bytea <span class="k">not null</span>,
+  sealed_at timestamptz,
+  created_at timestamptz <span class="k">default</span> now()
+);
+
+<span class="k">create table</span> authorization_letters (
+  id uuid <span class="k">primary key default</span> gen_random_uuid(),
+  ref text <span class="k">unique not null</span>, order_id uuid <span class="k">references</span> orders,
+  body text <span class="k">not null</span>, signed_at timestamptz,
+  deliverable_id uuid <span class="k">references</span> deliverables
+);
+
+<span class="c">-- traces d'audit : append-only</span>
+<span class="k">create table</span> audit_log (
+  id bigserial <span class="k">primary key</span>, actor uuid, entity text,
+  entity_id uuid, action text, payload jsonb,
+  created_at timestamptz <span class="k">default</span> now()
+);</pre>
+    <div class="hint">RLS : <span class="mono">identities</span> lisible par le propriétaire et les admins seulement. <span class="mono">deliverables</span> lisible par client, prestataire et admin du litige.</div></div>`:''}
+  ${T.tab==='api'?`<div class="panel"><h2>Endpoints</h2>
+<pre class="code">POST   /api/auth/signup              rôle client|provider
+POST   /api/kyc/upload               multipart, quota 5 Mo
+POST   /api/profiles                 brouillon prestataire
+PATCH  /api/profiles/:id/verify      admin · stage 1→3
+GET    /api/providers?cat&amp;max&amp;minRating&amp;maxDelay&amp;sort
+GET    /api/providers/:pseudo        identité masquée si non auth
+POST   /api/missions                 crée + fan-out devis
+POST   /api/orders                   crée l'intention de paiement
+POST   /api/orders/:id/release       libère le séquestre
+POST   /api/deliverables             upload + sha256 serveur
+POST   /api/deliverables/:id/seal    immuable ensuite
+POST   /api/letters                  génère + scelle
+POST   /api/reports                  ouvre un signalement
+POST   /api/disputes                 gèle les fonds
+POST   /api/webhooks/psp             signé HMAC, idempotent</pre>
+    <div class="hint">Toutes les mutations écrivent dans <span class="mono">audit_log</span>. Les montants sont en centimes, jamais en flottants.</div></div>`:''}
+  ${T.tab==='escrow'?`<div class="panel"><h2>Machine à états</h2>
+<pre class="code">CREATED ──authorize──▶ AUTHORIZED ──capture──▶ HELD
+                                                │
+              ┌─────────────────────────────────┼──────────────────────┐
+              ▼                                 ▼                      ▼
+          RELEASED                          REFUNDED                 SPLIT
+        (validation)                     (non-conformité)         (arbitrage)
+
+<span class="c">règles</span>
+· HELD ne peut être libéré qu'après au moins un livrable scellé
+· un litige fige HELD → DISPUTED, aucune libération possible
+· chaque transition exige une clé d'idempotence unique
+· webhook PSP rejoué = même état, aucune double écriture</pre>
+    <div class="hint">PSP recommandés : Stripe Connect (destination charges + transferts différés) ou Mangopay (portefeuilles + escrow natif). Frais plateforme 8% prélevés à la libération.</div></div>`:''}
+  ${T.tab==='deploy'?`<div class="panel"><h2>Mise en service</h2>
+<pre class="code">Next.js 15 (app router) · Postgres 16 · S3 compatible
+· Postmark pour les e-mails transactionnels
+· Redis pour les files de devis et rate limit
+
+<span class="c">variables</span>
+DATABASE_URL, PSP_SECRET, PSP_WEBHOOK_SECRET,
+S3_ENDPOINT, S3_BUCKET, POSTMARK_TOKEN, NEXTAUTH_SECRET
+
+<span class="c">ordre</span>
+1. migrations + types générés
+2. RLS activée et testée (pgTAP)
+3. PSP en mode test, parcours complet rejoué
+4. coffre : chiffrement au repos + URL signées 5 min
+5. bascule prod, webhooks en écoute</pre>
+    <div class="hint">Le prototype ci-contre utilise les mêmes états et les mêmes empreintes : la bascule se fait sans changer le modèle de données.</div></div>`:''}`;
+}
+
+route();
+</script>
+</body>
+</html>
