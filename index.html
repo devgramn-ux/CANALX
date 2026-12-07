@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AFTERDARK — événements confidentiels</title>
+<meta name="description" content="Accès sur demande, adresses révélées après validation, identités protégées.">
+<meta name="theme-color" content="#070707">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AFTERDARK — événements confidentiels">
+<meta property="og:description" content="Accès sur demande, adresses révélées après validation, identités protégées.">
+<meta property="og:image" content="https://afterdark.club/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%23070707'/%3E%3Ccircle cx='12' cy='12' r='7' fill='none' stroke='%23d6ff3f' stroke-width='1.4'/%3E%3Ccircle cx='12' cy='12' r='1.6' fill='%23d6ff3f'/%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;background:#070707}
@@ -187,6 +194,9 @@ a{color:inherit;text-decoration:none}
 .gatebox{max-width:340px;margin:16px auto;border:1px solid var(--line);border-radius:10px;padding:20px;background:#0e0e0e;text-align:center}
 .gatebox .k{font-size:22px;color:var(--acid);margin-bottom:6px}
 .gatebox h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 14px;color:var(--dim)}
+.legal h3{font-size:11px;text-transform:uppercase;margin:18px 0 6px;color:var(--paper)}
+.legal p,.legal li{font-size:11.5px;color:#cfcfc9}
+.legal ul{padding-left:16px;margin:6px 0}
 .tabbar{display:none}
 @media(max-width:600px){
  .app{padding:14px 12px 16px;border-radius:0;border:0}
@@ -231,15 +241,19 @@ a{color:inherit;text-decoration:none}
     <div class="footrow"><span class="dot"></span><span>adresse communiquée aux participants confirmés uniquement</span></div>
     <div class="footlinks"><a data-go="a-propos">à propos</a><a data-go="regles">règles des lieux</a>
       <a data-go="compte">mon compte</a><a data-go="orga">organiser</a><a data-go="after">aftermovie</a></div>
+    <div class="footlinks"><a data-go="mentions">mentions légales</a><a data-go="confidentialite">confidentialité</a><a data-go="cgu">conditions</a></div>
     <div class="footrow dim">afterdark · réseau fermé · paris / lyon / marseille</div>
   </footer>
 </div>
+
+<noscript><p style="color:#f4f2ee;font-family:monospace;padding:20px">AFTERDARK nécessite JavaScript. Événements confidentiels, accès sur demande, paris / lyon / marseille.</p></noscript>
 
 <script>
 /* ============ CONFIG — laisse vide pour rester en local ============ */
 const SUPA_URL = 'https://tqzaoklrfxpfqcwuntrp.supabase.co';   // pas de /rest/v1/
 const SUPA_KEY = 'sb_publishable_4YYgdwpz_pKYyf6o43Wm8Q_ocu8qDeO';
 const LOCAL_ADMIN_PW = 'afterdark';
+const TURNSTILE_KEY = '';   // clé publique Cloudflare Turnstile, vide = pas de captcha
 const FEE = 15;
 
 /* ============ ÉTAT ============ */
@@ -247,8 +261,10 @@ const TAGS = ['tout','idm','dub-techno','minimal','techno','house','ambient','ex
 const PICK = ['idm','dub-techno','minimal','techno','house','ambient','experimental','hardcore','industrial','atelier'];
 const CITIES = ['paris','lyon','marseille'];
 const SWATCH = {a:'#0d0d0d',b:'#e05a05',c:'#6a6a64',d:'#d6ff3f',e:'#0a1a3c',f:'#efe4cd'};
-const MONTHS = (()=>{const o=[];for(let i=0;i<6;i++){const x=new Date(2026,11+i,1);
-  o.push([x.toLocaleDateString('fr-FR',{month:'short',year:'numeric'}),x.getFullYear(),x.getMonth()]);}return o;})();
+const MONTHS = (()=>{const o=[];const n=new Date();
+  for(let i=0;i<6;i++){const x=new Date(n.getFullYear(),n.getMonth()+i,1);
+    o.push([x.toLocaleDateString('fr-FR',{month:'short',year:'numeric'}),x.getFullYear(),x.getMonth()]);}
+  return o;})();
 
 const SEED = [
  {id:'kchn',p:'a',iso:'2026-12-11',host:'kchn.collectif',title:'KCHN RAVE',bot:'prizrak · qoss',price:'tba',capacity:120,base:84,tags:['idm','dub-techno','techno'],city:'paris',loc:'halle freyssinet, 13e',desc:'Cuisine collective à 19h, rave à 22h.',status:'published'},
@@ -275,7 +291,7 @@ const state = {
   draft:{p:'a',tags:[],img:null},
   uid:null, pseudo:'', role:'member', logged:false,
   anon:true, afterConsent:true, geo:false,
-  events:[], feed:[], after:[], reqs:{}, adminToken:null, gateErr:''
+  events:[], feed:[], after:[], reqs:{}, incoming:[], adminToken:null, gateErr:''
 };
 let mode = 'local';
 let db = null;
@@ -289,8 +305,29 @@ const fmt = iso => new Date(iso+'T20:00:00').toLocaleDateString('fr-FR',{weekday
 const byId = id => state.events.find(e=>e.id===id);
 const isAdmin = ()=>!!state.adminToken;
 const published = ()=>state.events.filter(e=>e.status==='published');
-const confirmedCount = e => (e.base||0) + (state.reqs[e.id]==='granted'?1:0);
-const todayPlus = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); };
+const confirmedCount = e => (e.base||0) + (mode==='local' && state.reqs[e.id]==='granted' ? 1 : 0);
+const todayPlus = n => { const d=new Date(); d.setDate(d.getDate()+n);
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+/* ============ CAPTCHA ============ */
+async function captchaToken(){
+  if(!TURNSTILE_KEY) return undefined;
+  if(!window.turnstile){
+    await new Promise(r=>{const s=document.createElement('script');
+      s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      s.onload=r; s.onerror=r; document.head.appendChild(s);});
+  }
+  if(!window.turnstile) return undefined;
+  return new Promise(res=>{
+    const box=document.createElement('div'); box.style.display='none'; document.body.appendChild(box);
+    try{
+      window.turnstile.render(box,{sitekey:TURNSTILE_KEY,size:'invisible',
+        callback:t=>{res(t);setTimeout(()=>box.remove(),800);},
+        'error-callback':()=>{res(undefined);box.remove();}});
+      window.turnstile.execute(box);
+    }catch(e){ res(undefined); box.remove(); }
+  });
+}
 
 /* ============ BACKEND ============ */
 const LS = 'ad_data_v2';
@@ -304,10 +341,11 @@ function localLoad(){
       state.after = AFTER0.map(a=>({...a})); state.reqs = {};
       localSave();
     }
+    state.incoming = [];
     const p = JSON.parse(localStorage.getItem('ad_prof')||'null');
     state.pseudo = p?.pseudo || 'pseudo.'+Math.floor(1000+Math.random()*8999);
     state.uid = 'local';
-  }catch(e){ state.events = SEED.map(x=>({...x})); state.feed=FEED0.slice(); state.after=AFTER0.slice(); }
+  }catch(e){ state.events = SEED.map(x=>({...x})); state.feed=FEED0.slice(); state.after=AFTER0.slice(); state.incoming=[]; }
 }
 function localSave(){
   localStorage.setItem(LS, JSON.stringify({events:state.events, feed:state.feed, after:state.after, reqs:state.reqs}));
@@ -322,7 +360,7 @@ async function initBackend(){
     db = createClient(SUPA_URL, SUPA_KEY, { auth:{ persistSession:true, autoRefreshToken:true } });
     let { data:{ session } } = await db.auth.getSession();
     if(!session){
-      const { error } = await db.auth.signInAnonymously();
+      const { error } = await db.auth.signInAnonymously({ options:{ captchaToken: await captchaToken() } });
       if(error) throw error;
     }
     const { data:{ user } } = await db.auth.getUser();
@@ -352,17 +390,22 @@ async function loadAll(){
     db.from('events').select('*').order('iso'),
     db.from('feed').select('*').order('created_at',{ascending:false}).limit(40),
     db.from('aftermovie').select('*').order('created_at',{ascending:false}).limit(30),
-    db.from('requests').select('event_id,status,uid')
+    db.from('requests').select('id,event_id,status,uid')
   ]);
   state.events = (ev.data||[]).map(r=>({
     id:r.id, title:r.title, desc:r.description, city:r.city, iso:r.iso, loc:r.loc,
     price:r.price, capacity:r.capacity, tags:r.tags||[], p:r.poster_style, img:r.poster_url,
-    host:r.host, status:r.status, base:0, mine:r.owner_uid===state.uid
+    host:r.host, status:r.status, base:r.base||0, mine:r.owner_uid===state.uid
   }));
   state.feed = (fd.data||[]).map(f=>({t:new Date(f.created_at).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}), html:esc(f.body), meta:f.meta, id:f.id}));
   state.after = (af.data||[]).map(a=>({id:a.id, label:a.label, img:a.image_url, consent:a.consent, grad:'linear-gradient(150deg,#2b2b3a,#0a0a10)'}));
   state.reqs = {};
-  (rq.data||[]).forEach(r=>{ if(r.uid===state.uid) state.reqs[r.event_id]=r.status; });
+  state.incoming = [];
+  const mineIds = new Set(state.events.filter(e=>e.mine).map(e=>e.id));
+  (rq.data||[]).forEach(r=>{
+    if(r.uid===state.uid) state.reqs[r.event_id]=r.status;
+    if(mineIds.has(r.event_id)) state.incoming.push(r);
+  });
 }
 
 /* ============ RENDU ============ */
@@ -486,6 +529,7 @@ function viewEvent(){
           : st==='pending'?'<button class="btn ghost" disabled>en revue</button>'
           : `<button class="btn" data-req="${e.id}">demander l accès</button>`}
         ${open?`<button class="btn ghost" data-copy="${esc(e.loc)}">copier l adresse</button>`:''}</div>
+      ${open && e.mine ? '<div class="guests" id="guests"></div>' : ''}
     </div></div>
     ${e.mine?`<div class="linkbox"><div class="h">lien privé</div>
       <div class="u" data-copylink="${link}">${link}</div>
@@ -508,14 +552,16 @@ function statusText(e){
 }
 function viewOrga(){
   const mine = state.events.filter(e=>e.mine);
-  const pend = Object.keys(state.reqs).filter(k=>state.reqs[k]==='pending');
   const tab = state.orgaTab;
   let body='';
   if(tab==='demandes'){
-    body = pend.length ? `<div class="list">${pend.map(id=>{const e=byId(id);if(!e)return '';
+    const pend = mode==='local'
+      ? Object.keys(state.reqs).filter(k=>state.reqs[k]==='pending').map(k=>({id:k,event_id:k,status:'pending'}))
+      : state.incoming.filter(r=>r.status==='pending');
+    body = pend.length ? `<div class="list">${pend.map(r=>{const e=byId(r.event_id);if(!e)return '';
       return `<div class="item"><span class="t">en attente</span><div class="b"><b>${esc(e.title)}</b><small>${fmt(e.iso)}</small></div>
-      <div class="r"><button class="y" data-decide="${id}:granted">accepter</button>
-      <button data-decide="${id}:denied">refuser</button></div></div>`;}).join('')}</div>`
+      <div class="r"><button class="y" data-decide="${r.id}:${r.event_id}:granted">accepter</button>
+      <button data-decide="${r.id}:${r.event_id}:denied">refuser</button></div></div>`;}).join('')}</div>`
       : '<div class="empty">aucune demande</div>';
   } else if(tab==='mes'){
     body = mine.length ? `<div class="list">${mine.map(e=>`<div class="item"><span class="t">${fmt(e.iso).split(' ')[0]}</span>
@@ -579,7 +625,7 @@ function viewCompte(){
     <div class="stats"><div><b>${n}</b><span>demandes</span></div>
       <div><b>${Object.values(state.reqs).filter(v=>v==='granted').length}</b><span>accès</span></div>
       <div><b>${state.events.filter(e=>e.mine).length}</b><span>créés</span></div></div>
-    <p class="note">Aucun email, aucun mot de passe, aucune IP stockée.</p></div>`;
+    <p class="note">Aucun email, aucun mot de passe. Seuls ton pseudo et tes demandes sont stockés ; l hébergeur conserve les journaux techniques (adresse IP) 30 jours.</p></div>`;
 }
 function viewGate(){
   return `<div class="page"><div class="gatebox"><div class="k">⌁</div><h2>accès réservé</h2>
@@ -633,6 +679,27 @@ function viewAbout(){
     <p class="note">Pas de billetterie ouverte, pas d adresse publique, pas de noms.</p>
     <p style="font-size:12px;color:#cfcfc9">Tu demandes l accès, l organisateur décide. S il accepte, tu reçois l adresse et tu apparais sous ton pseudo.</p></div>`;
 }
+function viewLegal(kind){
+  const titles = {mentions:'mentions légales', confidentialite:'confidentialité', cgu:'conditions d utilisation'};
+  let body='';
+  if(kind==='mentions'){
+    body = `<p class="note">à compléter avant mise en ligne.</p>
+      <h3>éditeur</h3><p>[raison sociale] · [SIREN] · [adresse] · [contact]</p>
+      <h3>hébergement</h3><p>Netlify Inc. — 512 2nd Street, San Francisco, CA 94107, USA.</p>
+      <h3>base de données</h3><p>Supabase Inc. — région [à préciser], Union européenne.</p>`;
+  } else if(kind==='confidentialite'){
+    body = `<h3>données collectées</h3><p>Pseudo, demandes d accès, événements créés, préférences d affichage. Aucun email, aucun mot de passe.</p>
+      <h3>journaux techniques</h3><p>L hébergeur et la base conservent les adresses IP et les horodatages des requêtes pendant 30 jours.</p>
+      <h3>base légale</h3><p>Exécution du service demandé.</p>
+      <h3>sous-traitants</h3><p>Supabase (base et authentification), Netlify (hébergement statique).</p>
+      <h3>droits</h3><p>Suppression sur demande : [contact].</p>`;
+  } else {
+    body = `<h3>usage</h3><p>Afterdark met en relation organisateurs et participants. La billetterie et le paiement restent gérés par l organisateur.</p>
+      <h3>responsabilité</h3><p>L exactitude des adresses et horaires relève de l organisateur. L accès est révocable à tout moment.</p>
+      <h3>contenus</h3><p>Les photos publiées en aftermovie supposent l accord des personnes reconnaissables.</p>`;
+  }
+  return `<div class="page legal"><div class="sec-head"><div><h2>${titles[kind]}</h2></div></div>${body}</div>`;
+}
 
 function render(){
   const p = state.page;
@@ -643,8 +710,16 @@ function render(){
   $('#avatarBtn').textContent = (state.pseudo||'··').slice(-2).toUpperCase();
   $('#cityLabel').textContent = state.city;
   const map = {home:viewHome,radar:viewRadar,feed:viewFeed,after:viewAfter,event:viewEvent,join:viewJoin,
-    orga:viewOrga,compte:viewCompte,gate:viewGate,admin:viewAdmin,'a-propos':viewAbout,regles:viewAbout};
+    orga:viewOrga,compte:viewCompte,gate:viewGate,admin:viewAdmin,'a-propos':viewAbout,regles:viewAbout,
+    mentions:()=>viewLegal('mentions'),confidentialite:()=>viewLegal('confidentialite'),cgu:()=>viewLegal('cgu')};
   $('#view').innerHTML = (map[p]||viewHome)();
+  if(p==='event' && mode==='cloud'){
+    const e = byId(state.eventId);
+    if(e && e.mine) db.rpc('event_guests',{p_event:e.id}).then(({data})=>{
+      const box=$('#guests'); if(!box||!data) return;
+      box.innerHTML = data.map(g=>`<span class="guest">${esc(g.pseudo)}</span>`).join('');
+    });
+  }
   if(mode==='local') localSave();
 }
 
@@ -654,15 +729,27 @@ async function ask(id){
   state.reqs[id]='pending'; render();
   if(mode==='cloud'){
     const { error } = await db.from('requests').insert({ event_id:id, uid:state.uid });
-    if(error){ delete state.reqs[id]; toast('demande impossible', true); render(); return; }
+    if(error){
+      if(error.code==='23505'){ toast('demande déjà envoyée'); return; }
+      delete state.reqs[id]; toast('demande impossible', true); render(); return;
+    }
   }
   toast('demande envoyée');
 }
-async function decide(id, st){
-  state.reqs[id]=st; render(); toast(st==='granted'?'accepté':'refusé');
+async function decide(reqId, eventId, st){
+  const r = state.incoming.find(x=>x.id===reqId);
+  const prev = r ? r.status : null;
+  if(r) r.status = st;
+  if(state.reqs[eventId]) state.reqs[eventId] = st;
+  const e = byId(eventId);
+  if(e){
+    if(prev!=='granted' && st==='granted') e.base = (e.base||0)+1;
+    if(prev==='granted' && st!=='granted') e.base = Math.max(0,(e.base||0)-1);
+  }
+  render(); toast(st==='granted'?'accepté':'refusé');
   if(mode!=='cloud') return;
-  const { data:r } = await db.from('requests').select('id').eq('event_id',id).eq('uid',state.uid).maybeSingle();
-  if(r) await db.rpc('request_decide',{ p_req:r.id, p_status:st });
+  const { error } = await db.rpc('request_decide',{ p_req:reqId, p_status:st });
+  if(error) toast(error.message, true);
 }
 async function upload(file){
   if(mode==='local') return new Promise(res=>{
@@ -708,14 +795,14 @@ async function publishEvent(){
     const { data, error } = await db.from('events').insert({
       owner_uid:state.uid, title:ev.title, description:ev.desc, city:ev.city, iso:ev.iso,
       loc:ev.loc, price:ev.price, capacity:ev.capacity, tags:ev.tags,
-      poster_style:ev.p, poster_url:ev.img, host:ev.host, status:'pending', paid:true
+      poster_style:ev.p, poster_url:ev.img, host:ev.host, status:'pending', paid:false
     }).select().single();
     if(error){ toast(error.message,true); return; }
     ev.id = data.id;
   } else {
     ev.id = 'e'+Date.now().toString(36);
-    state.events.push(ev);
   }
+  state.events.push(ev);
   state.draft={p:'a',tags:[],img:null}; state.payOpen=false;
   toast('envoyé en modération'); state.eventId=ev.id; state.page='event'; render();
 }
@@ -760,7 +847,7 @@ app.addEventListener('click', async ev=>{
   if(d.day!==undefined){ state.dayFilter=d.day||null; render(); return; }
   if(d.cal){ state.calMonth=Math.max(0,Math.min(MONTHS.length-1,state.calMonth+(+d.cal))); render(); return; }
   if(d.req){ ask(d.req); return; }
-  if(d.decide){ const [id,st]=d.decide.split(':'); decide(id,st); return; }
+  if(d.decide){ const [rid,eid,st]=d.decide.split(':'); decide(rid,eid,st); return; }
   if(d.copy){ navigator.clipboard?.writeText(d.copy); toast('copié'); return; }
   if(d.copylink){ navigator.clipboard?.writeText(d.copylink); toast('lien copié'); return; }
   if(d.sw){ state[d.sw]=!state[d.sw]; render();
@@ -769,7 +856,7 @@ app.addEventListener('click', async ev=>{
   if(d.tag){ collect(); const t=d.tag; const i=state.draft.tags.indexOf(t);
     i<0?state.draft.tags.push(t):state.draft.tags.splice(i,1); render(); return; }
   if(d.swatch){ collect(); state.draft.p=d.swatch; render(); return; }
-  if(d.orgatab){ state.orgatab=d.orgatab; state.payOpen=false; render(); return; }
+  if(d.orgatab){ state.orgaTab=d.orgatab; state.payOpen=false; render(); return; }
   if(d.admintab){ state.adminTab=d.admintab; render(); return; }
   if(d.cons){ const a=state.after.find(x=>x.id===d.cons); if(a){a.consent=!a.consent;}
     adminRpc('admin_after_consent',{t:state.adminToken,p_id:d.cons}); render(); return; }
@@ -809,8 +896,12 @@ app.addEventListener('click', async ev=>{
     const label=$('#na-label').value.trim()||'sans légende';
     const f=$('#na-img').files[0];
     const url = f ? await upload(f) : null;
-    state.after.unshift({id:'a'+Date.now(),label:esc(label),img:url,consent:false,grad:'linear-gradient(150deg,#2b2b3a,#0a0a10)'});
-    adminRpc('admin_after_add',{t:state.adminToken,p_label:label,p_url:url});
+    let nid = null;
+    if(mode==='cloud'){
+      const { data } = await db.rpc('admin_after_add',{t:state.adminToken,p_label:label,p_url:url});
+      nid = data;
+    }
+    state.after.unshift({id:nid||('a'+Date.now()),label,img:url,consent:false,grad:'linear-gradient(150deg,#2b2b3a,#0a0a10)'});
     render(); return;
   }
 });
