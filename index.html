@@ -112,6 +112,7 @@ a{color:inherit;text-decoration:none}
 .btn:disabled{opacity:.45;cursor:default}
 .btn.sm{font-size:9.5px;padding:6px 11px}
 .btn.amber{background:#e9b04a}
+.btn.full{width:100%}
 .list{border-top:1px solid var(--line)}
 .item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:flex-start}
 .item .t{font-size:9.5px;color:#5d5d58;width:56px;flex:0 0 56px;text-transform:uppercase}
@@ -137,7 +138,6 @@ a{color:inherit;text-decoration:none}
 .bar i{display:block;height:100%;background:var(--acid)}
 .guests{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .guest{font-size:9.5px;border:1px solid var(--line);color:#b5b5af;padding:2px 7px;border-radius:20px}
-.guest.me{background:var(--acid);color:#0b0b0b;border-color:var(--acid);font-weight:700}
 .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:9.5px;color:var(--dim);text-transform:uppercase;margin-bottom:5px}
@@ -158,7 +158,7 @@ a{color:inherit;text-decoration:none}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:11px;text-transform:uppercase;padding:8px 10px;cursor:pointer}
 .tabs button.on{color:var(--paper);border-bottom-color:var(--acid)}
 .profile{border:1px solid var(--line);border-radius:10px;padding:16px;background:#0f0f0f}
-.pid{font-size:11px;color:var(--dim);margin:4px 0 12px}
+.pid{font-size:11px;color:var(--dim);margin:4px 0 12px;word-break:break-all}
 .pid b{color:var(--acid);font-weight:700}
 .toggle{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:11px;color:#cfcfc9}
 .sw{width:34px;height:18px;border-radius:20px;background:#262626;border:1px solid #333;position:relative;cursor:pointer;flex:0 0 34px}
@@ -191,13 +191,16 @@ a{color:inherit;text-decoration:none}
 .gate{border:1px solid #1e1e1e;border-radius:10px;padding:16px;margin-top:16px;background:#0f0f0f}
 .gate h1{font-size:22px;text-transform:uppercase;margin:0 0 6px}
 .gate .sub{font-size:10px;color:var(--dim);text-transform:uppercase;margin-bottom:14px}
-.gate .lockrow{font-size:10px;color:#e9b04a;border:1px solid #4a3a17;border-radius:4px;padding:7px 9px;margin-bottom:14px;text-transform:uppercase}
-.gatebox{max-width:340px;margin:16px auto;border:1px solid var(--line);border-radius:10px;padding:20px;background:#0e0e0e;text-align:center}
-.gatebox .k{font-size:22px;color:var(--acid);margin-bottom:6px}
-.gatebox h2{font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 14px;color:var(--dim)}
+.gate .lockrow{font-size:10px;color:#e9b04a;border:1px solid #4a3a17;border-radius:4px;padding:7px 9px;margin-bottom:14px;text-transform:uppercase;word-break:break-word}
+.authbox{max-width:380px;margin:16px auto;border:1px solid var(--line);border-radius:10px;padding:20px;background:#0e0e0e}
+.authtabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.authtabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:inherit;font-size:11px;text-transform:uppercase;padding:9px 4px;cursor:pointer}
+.authtabs button.on{color:var(--paper);border-bottom-color:var(--acid)}
+.authtabs button.adm.on{border-bottom-color:#e9b04a;color:#e9b04a}
 .legal h3{font-size:11px;text-transform:uppercase;margin:18px 0 6px;color:var(--paper)}
 .legal p,.legal li{font-size:11.5px;color:#cfcfc9}
 .legal ul{padding-left:16px;margin:6px 0}
+pre.diag{font-size:10.5px;color:#cfcfc9;background:#101010;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
 .tabbar{display:none}
 @media(max-width:600px){
  .app{padding:14px 12px 16px;border-radius:0;border:0}
@@ -289,9 +292,10 @@ const AFTER0 = [
 
 const state = {
   page:'home', city:'paris', filter:'tout', eventId:null, dayFilter:null, calMonth:0,
-  orgaTab:'demandes', adminTab:'moderation', payOpen:false, gateBusy:false,
+  orgaTab:'demandes', adminTab:'moderation', payOpen:false,
+  authTab:'in', authErr:'', authBusy:false, adminBusy:false,
   draft:{p:'a',tags:[],img:null},
-  uid:null, pseudo:'', role:'member', logged:false,
+  uid:null, pseudo:'', hasAccount:false,
   anon:true, afterConsent:true, geo:false,
   events:[], feed:[], after:[], reqs:{}, incoming:[], adminToken:null, gateErr:''
 };
@@ -308,10 +312,10 @@ const fmt = iso => new Date(iso+'T20:00:00').toLocaleDateString('fr-FR',{weekday
 const byId = id => state.events.find(e=>e.id===id);
 const isAdmin = ()=>!!state.adminToken;
 const published = ()=>state.events.filter(e=>e.status==='published');
-/* en cloud, base est la vérité serveur ; en local, reqs joue le rôle de la table */
 const confirmedCount = e => (e.base||0) + (mode==='local' && state.reqs[e.id]==='granted' ? 1 : 0);
 const todayPlus = n => { const d=new Date(); d.setDate(d.getDate()+n);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const randPseudo = ()=>'pseudo.'+Math.floor(1000+Math.random()*8999);
 
 /* ============ CAPTCHA ============ */
 let tsWidget = null, tsBox = null;
@@ -375,7 +379,7 @@ function localLoad(){
     }
     state.incoming = [];
     const p = JSON.parse(localStorage.getItem('ad_prof')||'null');
-    state.pseudo = p?.pseudo || 'pseudo.'+Math.floor(1000+Math.random()*8999);
+    state.pseudo = p?.pseudo || randPseudo();
     state.uid = 'local';
   }catch(e){ state.events = SEED.map(x=>({...x})); state.feed=FEED0.slice(); state.after=AFTER0.slice(); state.incoming=[]; }
 }
@@ -392,12 +396,31 @@ function localSave(){
   localStorage.setItem('ad_prof', JSON.stringify({pseudo:state.pseudo}));
 }
 
+async function ensureProfile(user){
+  let { data: prof } = await db.from('profiles').select('*').eq('uid', user.id).maybeSingle();
+  if(!prof){
+    for(let i=0;i<5 && !prof;i++){
+      const { data, error } = await db.from('profiles').insert({ uid:user.id, pseudo:randPseudo() }).select().single();
+      if(!error) prof = data;
+    }
+  }
+  if(prof){
+    state.pseudo = prof.pseudo;
+    state.anon = prof.anon_visible;
+    state.afterConsent = prof.after_consent;
+    state.geo = prof.geo_share;
+    state.hasAccount = !!prof.secret_hash;
+  }
+}
+
 async function initBackend(){
   const configured = SUPA_URL && SUPA_KEY && SUPA_URL.includes('.supabase.co') && SUPA_KEY.length > 20;
   if(!configured){ mode='local'; localLoad(); return; }
   try{
     const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
     db = createClient(SUPA_URL, SUPA_KEY, { auth:{ persistSession:true, autoRefreshToken:true } });
+    db.auth.onAuthStateChange((evt)=>{ if(evt === 'SIGNED_OUT'){ state.hasAccount=false; } });
+
     let { data:{ session } } = await db.auth.getSession();
     if(!session){
       let { error } = await db.auth.signInAnonymously({ options:{ captchaToken: await captchaToken() } });
@@ -408,22 +431,16 @@ async function initBackend(){
       if(error){
         cloudWhy = /captcha/i.test(error.message)
           ? 'captcha refusé · clé publique absente ou hostname non autorisé'
-          : 'connexion anonyme refusée';
+          : /anonymous/i.test(error.message)
+            ? 'connexions anonymes désactivées dans supabase (auth → sign in / providers)'
+            : 'connexion refusée : ' + error.message;
         throw error;
       }
     }
     const { data:{ user } } = await db.auth.getUser();
     if(!user) throw new Error('no user');
     state.uid = user.id;
-
-    let { data: prof } = await db.from('profiles').select('*').eq('uid', user.id).maybeSingle();
-    if(!prof){
-      const pseudo = 'pseudo.'+Math.floor(1000+Math.random()*8999);
-      const { data } = await db.from('profiles').insert({ uid:user.id, pseudo }).select().single();
-      prof = data;
-    }
-    if(prof){ state.pseudo = prof.pseudo; state.anon = prof.anon_visible;
-      state.afterConsent = prof.after_consent; state.geo = prof.geo_share; }
+    await ensureProfile(user);
     mode = 'cloud';
     await loadAll();
   }catch(e){
@@ -513,7 +530,7 @@ function viewHome(){
   let list = published().filter(e=>e.city===state.city && (state.filter==='tout'||(e.tags||[]).includes(state.filter)));
   if(state.dayFilter) list = list.filter(e=>e.iso===state.dayFilter);
   return `<div class="page">
-    ${SUPA_URL && mode==='local' ? '<p class="note" style="border-color:#4a3a17;color:#e9b04a">mode local · cloud injoignable, rien n est publié</p>' : ''}
+    ${SUPA_URL && mode==='local' ? '<p class="note" style="border-color:#4a3a17;color:#e9b04a">mode local · cloud injoignable, rien n est publié · <b data-go="diag" style="cursor:pointer;text-decoration:underline">voir pourquoi</b></p>' : ''}
     <div class="hero"><h1>les soirées qu on ne trouve <em>pas</em> sur les plateformes</h1>
       <p>Accès sur demande, adresses révélées après validation, identités protégées.</p>
       <div class="actions" style="margin-top:0">
@@ -666,27 +683,92 @@ function viewOrga(){
 }
 function viewCompte(){
   const n = Object.keys(state.reqs).length;
-  return `<div class="page"><div class="sec-head"><div><h2>mon compte</h2><p>identité protégée</p></div></div>
-    <div class="profile"><div class="pid">pseudo · <b>${esc(state.pseudo)}</b>${isAdmin()?' · admin':''}</div>
-      <button class="btn ghost sm" id="reroll">nouveau pseudo</button>
+  const head = state.hasAccount
+    ? `<div class="pid">compte · <b>${esc(state.pseudo)}</b>${isAdmin()?' · admin':''}</div>
+       <button class="btn ghost sm" id="logout">se déconnecter</button>`
+    : `<div class="pid">session anonyme · <b>${esc(state.pseudo)}</b>${isAdmin()?' · admin':''}</div>
+       <button class="btn ghost sm" id="reroll">nouveau pseudo</button>
+       <button class="btn ghost sm" id="goauth" style="margin-left:6px">créer un compte / se connecter</button>`;
+  return `<div class="page"><div class="sec-head"><div><h2>mon compte</h2><p>${state.hasAccount?'compte':'session anonyme'}</p></div></div>
+    <div class="profile">${head}
       <div class="toggle"><span>pseudo visible</span><div class="sw ${state.anon?'on':''}" data-sw="anon"><i></i></div></div>
       <div class="toggle"><span>consentir à l aftermovie</span><div class="sw ${state.afterConsent?'on':''}" data-sw="afterConsent"><i></i></div></div>
       <div class="toggle"><span>position approximative</span><div class="sw ${state.geo?'on':''}" data-sw="geo"><i></i></div></div></div>
     <div class="stats"><div><b>${n}</b><span>demandes</span></div>
       <div><b>${Object.values(state.reqs).filter(v=>v==='granted').length}</b><span>accès</span></div>
       <div><b>${state.events.filter(e=>e.mine).length}</b><span>créés</span></div></div>
-    <p class="note">Aucun email, aucun mot de passe. Seuls ton pseudo et tes demandes sont stockés ; l hébergeur conserve les journaux techniques (adresse IP) 30 jours.</p></div>`;
+    <p class="note">${state.hasAccount?'Un compte garde ton pseudo, tes demandes et tes événements sur tous tes appareils.':'Sans compte, la session est liée à ce navigateur : vider les données du site la perd.'}</p></div>`;
 }
-function viewGate(){
-  const local = mode==='local';
-  return `<div class="page"><div class="gatebox"><div class="k">⌁</div><h2>accès réservé</h2>
-    ${state.gateErr?`<div class="lockrow">${esc(state.gateErr)}</div>`:''}
-    <div class="field"><input id="admpw" type="password" placeholder="mot de passe" autocomplete="current-password" ${state.gateBusy?'disabled':''}></div>
-    <button class="btn" id="admsubmit" style="width:100%" ${state.gateBusy?'disabled':''}>${state.gateBusy?'vérification…':'entrer'}</button>
-    <p class="note" style="text-align:left">${local
-      ? 'mode local · mot de passe de démonstration : <b style="color:var(--acid)">afterdark</b>'
-      : 'mode cloud · mot de passe défini dans la table <b style="color:var(--acid)">admin_auth</b>'}</p>
-    <p class="note" style="text-align:left">Ctrl+Shift+A · ou tape « afterdark » pour ouvrir cette porte</p></div></div>`;
+function viewAuth(){
+  const t = state.authTab==='admin' ? 'admin' : state.authTab==='up' ? 'up' : 'in';
+  const tabs = `<div class="authtabs">
+    <button data-authtab="in" class="${t==='admin'?'':'on'}">compte</button>
+    <button data-authtab="admin" class="adm ${t==='admin'?'on':''}">admin</button></div>`;
+
+  if(t==='admin'){
+    const local = mode==='local';
+    return `<div class="page"><div class="authbox">${tabs}
+      <div class="sec-head" style="margin-bottom:14px"><div><h2>espace admin</h2>
+        <p>modération · feed · aftermovie</p></div></div>
+      ${state.gateErr?`<div class="gate lockrow">${esc(state.gateErr)}</div>`:''}
+      <div class="field"><label>mot de passe</label>
+        <input id="admpw" type="password" autocomplete="current-password" ${state.adminBusy?'disabled':''}></div>
+      <button class="btn full" id="admsubmit" ${state.adminBusy?'disabled':''}>${state.adminBusy?'vérification…':'entrer'}</button>
+      <p class="note">${local
+        ? 'mode local · mot de passe de démonstration : <b style="color:var(--acid)">afterdark</b>'
+        : 'mode cloud · mot de passe défini dans la table <b style="color:var(--acid)">admin_auth</b>'}</p>
+      <div class="actions"><button class="btn ghost" data-go="diag">diagnostic</button>
+        <button class="btn ghost" data-go="home">retour</button></div></div></div>`;
+  }
+
+  if(mode !== 'cloud'){
+    return `<div class="page"><div class="authbox">${tabs}
+      <div class="empty">cloud injoignable · comptes indisponibles</div>
+      <div class="actions"><button class="btn ghost" data-go="diag">diagnostic</button>
+        <button class="btn ghost" data-go="home">retour</button></div></div></div>`;
+  }
+  if(state.hasAccount){
+    return `<div class="page"><div class="authbox">${tabs}
+      <div class="sec-head" style="margin-bottom:14px"><div><h2>connecté</h2><p>${esc(state.pseudo)}</p></div></div>
+      <p class="note">ton compte est actif sur cet appareil.</p>
+      <div class="actions"><button class="btn" data-go="compte">mon compte</button>
+        <button class="btn ghost" id="logout">se déconnecter</button></div></div></div>`;
+  }
+
+  const up = t==='up';
+  return `<div class="page"><div class="authbox">${tabs}
+    <div class="authtabs" style="margin-bottom:14px">
+      <button data-authtab="in" class="${up?'':'on'}">connexion</button>
+      <button data-authtab="up" class="${up?'on':''}">créer</button></div>
+    ${state.authErr?`<div class="gate lockrow">${esc(state.authErr)}</div>`:''}
+    <div class="field"><label>pseudo <span class="opt">· 3 à 20 caractères</span></label>
+      <input id="au-pseudo" maxlength="20" autocapitalize="none" spellcheck="false" placeholder="verre_cassé"></div>
+    <div class="field"><label>secret <span class="opt">· 6 caractères minimum</span></label>
+      <input id="au-secret" type="password" autocomplete="${up?'new-password':'current-password'}"></div>
+    <button class="btn full" id="authSubmit" ${state.authBusy?'disabled':''}>${state.authBusy?'…':up?'créer le compte':'se connecter'}</button>
+    <p class="note">${up
+      ? 'aucun email. le pseudo est public, le secret reste le tien : note-le, il n y a pas de récupération.'
+      : 'le secret retrouve ton compte sur n importe quel appareil.'}</p>
+    <div class="actions"><button class="btn ghost" data-go="compte">retour</button>
+      <button class="btn ghost" data-go="diag">diagnostic</button></div></div></div>`;
+}
+function viewDiag(){
+  if(mode === 'cloud'){
+    db.rpc('admin_diag').then(({data,error})=>{
+      const b=$('#diagout'); if(!b) return;
+      b.textContent = error ? 'erreur : '+error.message : JSON.stringify(data,null,2);
+    });
+  }
+  const ok = v => v ? 'oui' : 'NON';
+  return `<div class="page"><div class="sec-head"><div><h2>diagnostic</h2><p>lecture seule</p></div></div>
+    <div class="kv"><span>configuré</span><span>${ok(SUPA_URL && SUPA_KEY)}</span></div>
+    <div class="kv"><span>mode</span><span>${mode}</span></div>
+    <div class="kv"><span>session</span><span>${ok(state.uid && state.uid!=='local')}</span></div>
+    <div class="kv"><span>clé turnstile</span><span>${ok(TURNSTILE_KEY)}</span></div>
+    <div class="kv"><span>admin_auth</span><span id="diagout">…</span></div>
+    <p class="note">${esc(cloudWhy||'aucune erreur de connexion enregistrée')}</p>
+    <div class="actions"><button class="btn ghost" data-go="auth">connexion</button>
+      <button class="btn ghost" data-go="home">retour</button></div></div>`;
 }
 function viewAdmin(){
   const pend = state.events.filter(e=>e.status==='pending');
@@ -744,11 +826,11 @@ function viewLegal(kind){
       <h3>propriété intellectuelle</h3><p>Les affiches et textes restent la propriété de leurs auteurs. Toute reproduction hors partage de lien est soumise à accord.</p>
       <h3>médiation</h3><p>Litige non résolu à l amiable : médiateur de la consommation compétent, ou plateforme européenne de règlement en ligne des litiges.</p>`;
   } else if(kind==='confidentialite'){
-    body = `<h3>données collectées</h3><p>Pseudo, demandes d accès, événements créés, préférences d affichage. Aucun email, aucun mot de passe.</p>
+    body = `<h3>données collectées</h3><p>Pseudo, secret chiffré, demandes d accès, événements créés, préférences d affichage. Aucun email.</p>
       <h3>journaux techniques</h3><p>L hébergeur et la base conservent les adresses IP et les horodatages des requêtes pendant 30 jours.</p>
       <h3>base légale</h3><p>Exécution du service demandé.</p>
       <h3>sous-traitants</h3><p>Supabase (base et authentification), Netlify (hébergement statique).</p>
-      <h3>durée de conservation</h3><p>Pseudo et demandes : jusqu à suppression du compte. Journaux techniques : 30 jours.</p>
+      <h3>durée de conservation</h3><p>Compte et demandes : jusqu à suppression. Journaux techniques : 30 jours.</p>
       <h3>droits</h3><p>Accès, rectification, effacement, opposition : ${esc(LEGAL.contact)||miss}. Réponse sous un mois.</p>
       <h3>autorité</h3><p>Réclamation possible auprès de la CNIL, 3 place de Fontenoy, 75007 Paris.</p>`;
   } else {
@@ -768,7 +850,8 @@ function render(){
   $('#avatarBtn').textContent = (state.pseudo||'··').slice(-2).toUpperCase();
   $('#cityLabel').textContent = state.city;
   const map = {home:viewHome,radar:viewRadar,feed:viewFeed,after:viewAfter,event:viewEvent,join:viewJoin,
-    orga:viewOrga,compte:viewCompte,gate:viewGate,admin:viewAdmin,'a-propos':viewAbout,regles:viewAbout,
+    orga:viewOrga,compte:viewCompte,auth:viewAuth,diag:viewDiag,admin:viewAdmin,
+    'a-propos':viewAbout,regles:viewAbout,
     mentions:()=>viewLegal('mentions'),confidentialite:()=>viewLegal('confidentialite'),cgu:()=>viewLegal('cgu')};
   $('#view').innerHTML = (map[p]||viewHome)();
   if(p==='event' && mode==='cloud'){
@@ -778,11 +861,55 @@ function render(){
       box.innerHTML = data.map(g=>`<span class="guest">${esc(g.pseudo)}</span>`).join('');
     });
   }
-  if(p==='gate'){ const i=$('#admpw'); if(i) i.focus(); }
+  if(p==='auth'){
+    const i = state.authTab==='admin' ? $('#admpw') : $('#au-pseudo');
+    if(i) i.focus();
+  }
   if(mode==='local') localSave();
 }
 
 /* ============ ACTIONS ============ */
+async function afterAuth(pseudo){
+  state.pseudo = pseudo; state.hasAccount = true;
+  state.authErr=''; state.page='compte'; render();
+  await loadAll(); render();
+  toast('connecté · '+pseudo);
+}
+async function authSubmit(){
+  if(state.authBusy) return;
+  const up = state.authTab==='up';
+  const pseudo = ($('#au-pseudo')?.value||'').trim().toLowerCase();
+  const secret = ($('#au-secret')?.value||'');
+  if(!/^[a-z0-9._-]{3,20}$/.test(pseudo)){ state.authErr='pseudo : 3 à 20 caractères, lettres, chiffres, . _ -'; render(); return; }
+  if(secret.length < 6){ state.authErr='secret : 6 caractères minimum'; render(); return; }
+  if(mode !== 'cloud'){ state.authErr='cloud injoignable'; render(); return; }
+  state.authBusy = true; state.authErr=''; render();
+  let res;
+  try{
+    res = up
+      ? await db.rpc('account_create',{ p_pseudo:pseudo, p_secret:secret })
+      : await db.rpc('account_login',{ p_pseudo:pseudo, p_secret:secret });
+  }catch(e){ res = { error:{ message:String(e.message||e) } }; }
+  state.authBusy = false;
+  if(res.error){ state.authErr = res.error.message; render(); return; }
+  const data = res.data;
+  if(!data || !data.ok){
+    state.authErr = data?.reason==='nopseudo' ? 'pseudo inconnu' : 'secret incorrect';
+    render(); return;
+  }
+  await afterAuth(data.pseudo);
+}
+async function doLogout(){
+  try{ await db.auth.signOut(); }catch(e){}
+  state.hasAccount=false; state.adminToken=null; state.page='home';
+  try{
+    const { error } = await db.auth.signInAnonymously({ options:{ captchaToken: await captchaToken() } });
+    if(error) throw error;
+    const { data:{ user } } = await db.auth.getUser();
+    if(user){ state.uid = user.id; await ensureProfile(user); await loadAll(); }
+  }catch(e){ mode='local'; db=null; localLoad(); toast('session perdue · mode local', true); }
+  render();
+}
 async function ask(id){
   const ev0 = byId(id);
   if(ev0 && ev0.mine){ toast('tu organises déjà cet événement'); return; }
@@ -824,7 +951,7 @@ async function upload(file){
   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
   const path=`${state.uid}/${Date.now()}.${ext}`;
   const { error } = await db.storage.from('posters').upload(path,file,{upsert:true});
-  if(error) return null;
+  if(error){ toast(error.message,true); return null; }
   return db.storage.from('posters').getPublicUrl(path).data.publicUrl;
 }
 function collect(){
@@ -869,7 +996,7 @@ async function publishEvent(){
   toast('envoyé en modération'); state.eventId=ev.id; state.page='event'; render();
 }
 async function adminLogin(){
-  if(state.gateBusy) return;
+  if(state.adminBusy) return;
   const pw = ($('#admpw')?.value || '').trim();
   if(!pw){ state.gateErr='mot de passe vide'; render(); return; }
   if(mode==='local'){
@@ -877,11 +1004,11 @@ async function adminLogin(){
     else { state.gateErr='mot de passe faux · en local c est « afterdark »'; render(); }
     return;
   }
-  state.gateBusy = true; render();
+  state.adminBusy = true; render();
   let res;
   try{ res = await db.rpc('admin_login',{ pw }); }
   catch(e){ res = { data:null, error:{ message:String(e.message||e) } }; }
-  state.gateBusy = false;
+  state.adminBusy = false;
   const { data, error } = res;
   if(error){ state.gateErr='admin_login : '+error.message; render(); return; }
   if(!data){ state.gateErr='réponse vide du serveur'; render(); return; }
@@ -899,14 +1026,14 @@ async function adminRpc(fn, params){
   if(mode==='local') return;
   const { error } = await db.rpc(fn, params);
   if(error){
-    if(/unauthorized/.test(error.message)){ state.adminToken=null; state.page='gate'; toast('session expirée',true); render(); return; }
+    if(/unauthorized/.test(error.message)){ state.adminToken=null; state.page='auth'; state.authTab='admin'; toast('session expirée',true); render(); return; }
     toast(error.message,true);
   }
 }
 
 /* ============ DOM ============ */
 app.addEventListener('click', async ev=>{
-  const el = ev.target.closest('[data-go],[data-filter],[data-req],[data-decide],[data-sw],[data-tag],[data-swatch],[data-orgatab],[data-admintab],[data-copy],[data-copylink],[data-day],[data-cal],[data-cons],[data-mod],[data-del],[data-nfdel],[data-nadel],#cityBtn,#reroll,#publish,#paygo,#payskip,#payback,#admsubmit,#admlogout,#rmimg,#nfadd,#naadd,#brand');
+  const el = ev.target.closest('[data-go],[data-filter],[data-req],[data-decide],[data-sw],[data-tag],[data-swatch],[data-orgatab],[data-admintab],[data-authtab],[data-copy],[data-copylink],[data-day],[data-cal],[data-cons],[data-mod],[data-del],[data-nfdel],[data-nadel],#cityBtn,#reroll,#goauth,#logout,#authSubmit,#publish,#paygo,#payskip,#payback,#admsubmit,#admlogout,#rmimg,#nfadd,#naadd,#brand');
   if(!el) return;
   ev.preventDefault();
   const d=el.dataset;
@@ -921,6 +1048,7 @@ app.addEventListener('click', async ev=>{
   if(d.decide){ const [rid,eid,st]=d.decide.split(':'); decide(rid,eid,st); return; }
   if(d.copy){ navigator.clipboard?.writeText(d.copy); toast('copié'); return; }
   if(d.copylink){ navigator.clipboard?.writeText(d.copylink); toast('lien copié'); return; }
+  if(d.authtab){ state.authTab=d.authtab; state.authErr=''; state.gateErr=''; render(); return; }
   if(d.sw){ state[d.sw]=!state[d.sw]; render();
     if(mode==='cloud'){ const col={anon:'anon_visible',afterConsent:'after_consent',geo:'geo_share'}[d.sw];
       db.from('profiles').update({[col]:state[d.sw]}).eq('uid',state.uid); } return; }
@@ -946,8 +1074,11 @@ app.addEventListener('click', async ev=>{
   if(d.nadel){ state.after=state.after.filter(a=>a.id!==d.nadel);
     adminRpc('admin_after_del',{t:state.adminToken,p_id:d.nadel}); render(); return; }
 
+  if(el.id==='goauth'){ state.page='auth'; state.authTab='in'; state.authErr=''; render(); return; }
+  if(el.id==='logout'){ await doLogout(); return; }
+  if(el.id==='authSubmit'){ await authSubmit(); return; }
   if(el.id==='reroll'){
-    const p='pseudo.'+Math.floor(1000+Math.random()*8999);
+    const p=randPseudo();
     state.pseudo=p; render();
     if(mode==='cloud') db.from('profiles').update({pseudo:p}).eq('uid',state.uid);
     toast('nouveau pseudo'); return;
@@ -991,15 +1122,19 @@ app.addEventListener('click', async ev=>{
 app.addEventListener('input', ev=>{
   if(ev.target.id==='admpw' && state.gateErr){
     state.gateErr='';
-    const box=document.querySelector('.gatebox .lockrow');
+    const box=document.querySelector('.authbox .lockrow');
     if(box) box.remove();
   }
+  if(ev.target.id==='au-pseudo') ev.target.value = ev.target.value.toLowerCase().replace(/[^a-z0-9._-]/g,'');
 });
 
 app.addEventListener('keydown', ev=>{
-  if(ev.key!=='Enter') return;
-  const el = ev.target.closest('[data-go][tabindex]');
-  if(el){ ev.preventDefault(); el.click(); }
+  if(ev.key==='Enter'){
+    if(ev.target.id==='au-secret' || ev.target.id==='au-pseudo'){ ev.preventDefault(); authSubmit(); return; }
+    if(ev.target.id==='admpw'){ ev.preventDefault(); adminLogin(); return; }
+    const el = ev.target.closest('[data-go][tabindex]');
+    if(el){ ev.preventDefault(); el.click(); }
+  }
 });
 
 app.addEventListener('change', async ev=>{
@@ -1011,21 +1146,21 @@ app.addEventListener('change', async ev=>{
 });
 
 document.addEventListener('keydown', e=>{
-  if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='a'){ e.preventDefault(); state.page='gate'; render(); return; }
-  if(e.key==='Enter' && state.page==='gate' && e.target.id==='admpw'){ adminLogin(); return; }
-  if(e.key==='Escape' && (state.page==='event'||state.page==='gate')){ state.page='home'; render(); }
+  if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==='a'){
+    e.preventDefault(); state.page='auth'; state.authTab='admin'; render(); return; }
+  if(e.key==='Escape' && (state.page==='event'||state.page==='auth')){ state.page='home'; render(); }
 });
 let seq='';
 document.addEventListener('keypress', e=>{
   if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
   seq=(seq+e.key.toLowerCase()).slice(-9);
-  if(seq==='afterdark' && state.page!=='gate'){ state.page='gate'; render(); }
+  if(seq==='afterdark' && state.page!=='auth'){ state.page='auth'; state.authTab='admin'; render(); }
 });
 
 function routeHash(){
   const m = location.hash.match(/^#\/e\/([a-z0-9-]+)/i);
   if(m){ state.eventId = m[1]; state.page = 'join'; return true; }
-  if(location.hash === '#adm'){ state.page = 'gate'; return true; }
+  if(location.hash === '#adm'){ state.page = 'auth'; state.authTab = 'admin'; return true; }
   return false;
 }
 window.addEventListener('hashchange', ()=>{ if(routeHash()) render(); });
