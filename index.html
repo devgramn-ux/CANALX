@@ -242,7 +242,6 @@ h1,h2,h3,h4,.disp{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.035em;
 .after .cons.no{border-color:var(--amber);color:var(--amber)}
 .after .del{position:absolute;top:7px;right:7px;z-index:3;background:#000000a8;border:1px solid #ffffff33;
  border-radius:5px;color:var(--red);font-size:8px;padding:2px 7px}
-/* chat */
 .chat{border:1px solid var(--line);border-radius:11px;margin-top:20px;overflow:hidden;background:rgba(5,12,20,.85)}
 .chat-head{display:flex;justify-content:space-between;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line);
  font-family:"DM Mono",monospace;font-size:8.5px;letter-spacing:.16em;text-transform:uppercase;color:#8fa6c0}
@@ -268,6 +267,101 @@ h1,h2,h3,h4,.disp{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.035em;
 .footlinks a{cursor:pointer}
 .dot{width:5px;height:5px;border-radius:50%;background:var(--blue)}
 .tabbar{display:none}
+
+/* ================= CONSOLE ADMIN ================= */
+.adm{margin:-22px -26px 0;min-height:100vh;display:grid;grid-template-columns:236px 1fr;
+ background:#04070c;color:#e6edf7;font-family:Manrope,sans-serif}
+.adm-side{border-right:1px solid #1b2534;background:linear-gradient(180deg,#070c14,#04070c);padding:18px 14px;
+ display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.adm-brand{display:flex;align-items:center;gap:9px;font-family:Archivo,sans-serif;font-weight:800;font-size:11px;
+ letter-spacing:.28em;text-transform:uppercase;color:#ffb454;padding:6px 8px 16px;border-bottom:1px solid #1b2534;margin-bottom:12px}
+.adm-k{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:#4f6379;padding:10px 8px 5px}
+.adm-side button{background:none;border:0;text-align:left;color:#8fa2b8;font-family:"DM Mono",monospace;font-size:10px;
+ letter-spacing:.1em;text-transform:uppercase;padding:9px 10px;border-radius:6px;display:flex;justify-content:space-between;gap:8px}
+.adm-side button:hover{background:#0d1622;color:#e6edf7}
+.adm-side button.on{background:rgba(255,180,84,.12);color:#ffb454;box-shadow:inset 2px 0 0 #ffb454}
+.adm-side button i{font-style:normal;font-size:9px;color:#5b7characters}
+.adm-side button span.n{font-family:"DM Mono",monospace;font-size:8px;background:#16202e;color:#93a8c2;border-radius:99px;padding:1px 6px}
+.adm-side .spacer{flex:1}
+.adm-side .out{color:#ff8f8f;border:1px solid #3a2222;margin-top:8px;justify-content:center}
+.adm-main{padding:0 26px 60px;min-width:0}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 0 14px;
+ border-bottom:1px solid #1b2534;margin-bottom:22px;flex-wrap:wrap;position:sticky;top:0;background:#04070c;z-index:5}
+.adm-top h1{font-family:Archivo,sans-serif;font-size:22px;text-transform:uppercase;letter-spacing:-.02em}
+.adm-top .cr{font-family:"DM Mono",monospace;font-size:8.5px;color:#4f6379;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.adm-top .tools{display:flex;gap:7px;flex-wrap:wrap}
+.adm-btn{background:none;border:1px solid #26333f;border-radius:6px;color:#c3d2e2;font-family:"DM Mono",monospace;
+ font-size:9px;letter-spacing:.1em;text-transform:uppercase;padding:8px 11px}
+.adm-btn:hover{border-color:#ffb454;color:#ffb454}
+.adm-btn.solid{background:#ffb454;border-color:#ffb454;color:#1a1205;font-weight:600}
+.adm-btn.solid:hover{background:#ffc978;color:#1a1205}
+.adm-btn.danger{color:#ff8f8f;border-color:#3a2222}
+.adm-btn.danger:hover{background:#3a2222;color:#ffd6d6}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:11px;margin-bottom:22px}
+.kpi{border:1px solid #1b2534;border-radius:9px;padding:14px;background:#070c14}
+.kpi b{display:block;font-family:Archivo,sans-serif;font-size:27px;color:#fff;line-height:1}
+.kpi span{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#5b7290;display:block;margin-top:6px}
+.kpi.a b{color:#ffb454}
+.adm-table{border:1px solid #1b2534;border-radius:9px;overflow:hidden;background:#060a11}
+.adm-row{display:grid;grid-template-columns:88px 1fr auto;gap:12px;padding:12px 14px;border-bottom:1px solid #131c27;align-items:center}
+.adm-row:last-child{border-bottom:0}
+.adm-row:hover{background:#080e17}
+.adm-row .t{font-family:"DM Mono",monospace;font-size:8.5px;color:#5b7290;text-transform:uppercase;letter-spacing:.08em}
+.adm-row .b{min-width:0}
+.adm-row .b b{display:block;font-family:Archivo,sans-serif;font-size:13px;text-transform:uppercase;color:#e6edf7;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-row .b small{font-size:10.5px;color:#7b8fa6;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-row .r{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.adm-row .r button{background:none;border:1px solid #26333f;border-radius:5px;color:#9fb2c7;font-size:8.5px;
+ text-transform:uppercase;letter-spacing:.06em;padding:5px 8px}
+.adm-row .r button:hover{border-color:#ffb454;color:#ffb454}
+.adm-row .r button.g{color:#ffb454;border-color:#4a3a17}
+.adm-row .r button.g:hover{background:#ffb454;color:#1a1205}
+.adm-row .r button.d{color:#ff8f8f;border-color:#3a2222}
+.adm-row .r button.d:hover{background:#3a2222;color:#ffd6d6}
+.pill-s{font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;
+ border:1px solid #26333f;border-radius:99px;padding:3px 8px;color:#8fa2b8}
+.pill-s.live{background:#12291a;border-color:#1f4a2c;color:#7ee2a0}
+.pill-s.pend{background:#2a2210;border-color:#4a3a17;color:#ffb454}
+.pill-s.dead{background:#2a1414;border-color:#4a2222;color:#ff8f8f}
+.adm-empty{border:1px dashed #22303f;border-radius:9px;padding:34px;text-align:center;
+ font-family:"DM Mono",monospace;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#5b7290}
+.adm-grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.adm-card{border:1px solid #1b2534;border-radius:9px;background:#060a11;padding:16px}
+.adm-card h3{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+ color:#7b8fa6;margin-bottom:12px}
+.adm-field{margin-bottom:11px}
+.adm-field label{display:block;font-family:"DM Mono",monospace;font-size:8px;letter-spacing:.15em;
+ text-transform:uppercase;color:#5b7290;margin-bottom:5px}
+.adm-field input,.adm-field textarea,.adm-field select{width:100%;background:#0a121c;border:1px solid #26333f;
+ border-radius:6px;color:#e6edf7;font-family:inherit;font-size:12px;padding:9px 11px;outline:none}
+.adm-field input:focus,.adm-field textarea:focus,.adm-field select:focus{border-color:#ffb454}
+.adm-field textarea{min-height:74px;resize:vertical}
+.adm-chat{border:1px solid #1b2534;border-radius:9px;overflow:hidden;background:#060a11}
+.adm-chat .chat-body{max-height:340px}
+.adm-chat .chat-head{background:#080e17}
+.adm-gate{min-height:100vh;display:grid;place-items:center;background:
+ radial-gradient(ellipse at 50% 0%,rgba(255,180,84,.12),transparent 55%),#04070c;padding:24px}
+.adm-gate .box{width:100%;max-width:352px;border:1px solid #26333f;border-radius:12px;background:#070c14;padding:26px}
+.adm-gate .k{font-family:"DM Mono",monospace;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;color:#ffb454;margin-bottom:10px}
+.adm-gate h1{font-family:Archivo,sans-serif;font-size:24px;text-transform:uppercase;margin-bottom:6px}
+.adm-gate p{font-size:11.5px;color:#7b8fa6;margin:0 0 16px}
+.adm-gate input{width:100%;background:#0a121c;border:1px solid #26333f;border-radius:7px;color:#fff;
+ font-family:"DM Mono",monospace;font-size:14px;letter-spacing:.14em;padding:12px;outline:none;text-align:center}
+.adm-gate input:focus{border-color:#ffb454;box-shadow:0 0 0 3px rgba(255,180,84,.13)}
+.adm-gate .err{font-family:"DM Mono",monospace;font-size:9px;letter-spacing:.1em;text-transform:uppercase;
+ color:#ff8f8f;margin:11px 0 0;min-height:14px}
+.adm-gate .go{width:100%;margin-top:12px;background:#ffb454;border:1px solid #ffb454;border-radius:7px;
+ color:#1a1205;font-family:"DM Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+ font-weight:700;padding:12px}
+.adm-gate .go:hover{background:#ffc978}
+.adm-gate .foot{font-family:"DM Mono",monospace;font-size:8.5px;color:#4f6379;letter-spacing:.12em;
+ text-transform:uppercase;margin-top:14px;text-align:center}
+.adm-gate .unlock{background:none;border:0;color:#7b8fa6;font-family:"DM Mono",monospace;font-size:8.5px;
+ text-transform:uppercase;letter-spacing:.1em;margin-top:10px;width:100%}
+.adm-gate .unlock:hover{color:#ffb454}
+
+.tabbar{display:none}
 @media(max-width:1120px){.hero-wrap{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
 @media(max-width:960px){
  .app{padding:0 16px 44px}.nav{display:none}.detail{grid-template-columns:1fr}.banner{max-width:240px}
@@ -279,6 +373,11 @@ h1,h2,h3,h4,.disp{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.035em;
  .tabbar button.on{color:var(--blue-2)}
  .tabbar svg{width:17px;height:17px}
  .foot{margin-bottom:78px}
+ .adm{grid-template-columns:1fr;margin:-16px -16px 0}
+ .adm-side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid #1b2534;gap:5px}
+ .adm-side .spacer{display:none}.adm-brand{width:100%;border:0;padding-bottom:8px;margin-bottom:6px}
+ .adm-k{display:none}.adm-side button{padding:7px 9px;font-size:9px}
+ .adm-main{padding:0 14px 50px}.adm-grid2{grid-template-columns:1fr}
 }
 @media(max-width:620px){
  .app{padding:0 12px 34px}.side{grid-template-columns:1fr}.hero h1{font-size:clamp(38px,11.5vw,54px)}
@@ -286,6 +385,7 @@ h1,h2,h3,h4,.disp{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.035em;
  .evb{font-size:13px}.evbody{padding:9px 10px 0}.evbody h4{font-size:12px}
  .askrow{margin:10px 10px 11px;flex-direction:column}.evmeta,.heat{margin-left:10px;margin-right:10px}
  .stats{grid-template-columns:1fr}.pill{display:none}.hero-foot{flex-direction:column;gap:6px}
+ .adm-row{grid-template-columns:1fr;gap:6px}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}.sweep{animation:none}}
 </style>
@@ -309,16 +409,15 @@ h1,h2,h3,h4,.disp{font-family:Archivo,Manrope,sans-serif;letter-spacing:-.035em;
 
 <script>
 /* =========================================================
-   AFTERDARK v7 — admin caché · carte France · chat
+   AFTERDARK v8 — console admin sur mesure · accès total
    ========================================================= */
-const ADMIN_CODES = [74,100,50,118,49,53,49,33,63,50,80,43,98,47,100];
-const ADMIN_PASS = String.fromCharCode.apply(null, ADMIN_CODES);
-const FEE_PUBLISH = 15, FEE_FYP = 5;
+const ADMIN_CODES=[74,100,50,118,49,53,49,33,63,50,80,43,98,47,100];
+const ADMIN_PASS=String.fromCharCode.apply(null,ADMIN_CODES);
+const FEE_PUBLISH=15,FEE_FYP=5;
 
-const KEY_DB='ad_data_v7', KEY_SESSION='ad_session_v7', KEY_GUARD='ad_guard_v7';
+const KEY_DB='ad_data_v8',KEY_SESSION='ad_session_v8',KEY_GUARD='ad_guard_v8';
 const PAGES=['home','radar','feed','events','inbox','profil','orga','publier','auth','event','join','legal','admin'];
 const NAV=[['home','explorer'],['radar','carte'],['feed','feed'],['orga','organiser'],['legal','à propos']];
-
 const IMG=[
  'https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?w=800&q=70&auto=format&fit=crop',
  'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&q=70&auto=format&fit=crop',
@@ -329,7 +428,7 @@ const IMG=[
  'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&q=70&auto=format&fit=crop'];
 
 const state={page:'home',param:null,inviteCode:null,filter:'all',quick:'all',q:'',sort:'date',city:null,
- session:null,admin:false,inboxTab:'recu',adminTab:'moderation',adminChat:null,chatDraft:'',
+ session:null,admin:false,inboxTab:'recu',adminTab:'overview',adminChat:null,chatDraft:'',gateErr:'',
  draft:{poster:0,genres:[],fyp:false,title:'',city:'',country:'FR',date:'',time:'23:00',venue:'',price:10,cap:150,desc:''}};
 
 const $=s=>document.querySelector(s);
@@ -349,27 +448,24 @@ function inviteURL(ev){return baseURL()+'#/e/'+ev.id+'?k='+ev.invite;}
 function qrURL(t){return 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data='+encodeURIComponent(t);}
 function posterBg(ev){return ev.img!=null?`style="background-image:url('${IMG[ev.img]}')"`:'';}
 
-/* ---------- store ---------- */
 let DB=null;
 function seed(){
-  const o=[
-   {id:'u1',name:'Void Society',email:'vs@afterdark.club',pass:'afterdark',city:'Paris',lastSeen:Date.now()},
-   {id:'u2',name:'Subterranea',email:'sb@afterdark.club',pass:'afterdark',city:'Lyon',lastSeen:Date.now()-3*dayMs},
-   {id:'u3',name:'Rituals',email:'rt@afterdark.club',pass:'afterdark',city:'Marseille',lastSeen:Date.now()},
-   {id:'u4',name:'Klub 13',email:'k13@afterdark.club',pass:'afterdark',city:'Bordeaux',lastSeen:Date.now()-8*dayMs}
-  ];
-  const mk=(ow,t,c,co,v,d,p,img,fyp,g,cap,desc)=>({id:uid(),owner_uid:ow.id,ownerName:ow.name,title:t,city:c,
-    country:co,venue:v,date:d,time:'23:00',price:p,img,fyp,invite:code6(),status:'live',genres:g,capacity:cap,
-    base:8+Math.floor(Math.random()*40),desc,requests:[],confirmed:[],createdAt:Date.now()});
-  const ev=[
-   mk(o[0],'RAVE SOUS LES HALLES','Paris','FR','Halles — 1er',todayISO(2),0,0,true,['techno','minimal'],180,"Sous les halles, deux salles, aucun repère."),
-   mk(o[1],'BASS INVASION','Lyon','FR','Entrepôt — 7e',todayISO(2),5,1,true,['dub-techno','techno'],260,"Basses profondes jusqu'au premier métro."),
-   mk(o[2],'THE DEEP VOID','Marseille','FR','Parking privé',todayISO(3),5,5,true,['techno','hard'],320,"Trois étages, un seul tempo."),
-   mk(o[3],'NUIT BLANCHE 13','Bordeaux','FR','Friche — Bacalan',todayISO(4),0,2,true,['house','disco'],200,"Friche ouverte, disco jusqu'au bout."),
-   mk(o[0],'MINUIT PILE','Nantes','FR','Hangar',todayISO(9),10,4,false,['techno'],120,"Six heures, zéro temps mort."),
-   mk(o[1],'CAVE 12','Toulouse','FR','Sous-sol centre',todayISO(12),10,3,false,['techno'],140,"Douze mètres sous la rue.")
-  ];
-  return {accounts:o,events:ev,afters:[],feed:[],incoming:[],chats:{}};
+ const o=[{id:'u1',name:'Void Society',email:'vs@afterdark.club',pass:'afterdark',city:'Paris',lastSeen:Date.now()},
+  {id:'u2',name:'Subterranea',email:'sb@afterdark.club',pass:'afterdark',city:'Lyon',lastSeen:Date.now()-3*dayMs},
+  {id:'u3',name:'Rituals',email:'rt@afterdark.club',pass:'afterdark',city:'Marseille',lastSeen:Date.now()},
+  {id:'u4',name:'Klub 13',email:'k13@afterdark.club',pass:'afterdark',city:'Bordeaux',lastSeen:Date.now()-8*dayMs}];
+ const mk=(ow,t,c,co,v,d,p,img,fyp,g,cap,desc)=>({id:uid(),owner_uid:ow.id,ownerName:ow.name,title:t,city:c,
+  country:co,venue:v,date:d,time:'23:00',price:p,img,fyp,invite:code6(),status:'live',genres:g,capacity:cap,
+  base:8+Math.floor(Math.random()*40),desc,requests:[],confirmed:[],createdAt:Date.now()});
+ return {accounts:o,events:[
+  mk(o[0],'RAVE SOUS LES HALLES','Paris','FR','Halles — 1er',todayISO(2),0,0,true,['techno','minimal'],180,"Sous les halles, deux salles, aucun repère."),
+  mk(o[1],'BASS INVASION','Lyon','FR','Entrepôt — 7e',todayISO(2),5,1,true,['dub-techno','techno'],260,"Basses profondes jusqu'au premier métro."),
+  mk(o[2],'THE DEEP VOID','Marseille','FR','Parking privé',todayISO(3),5,5,true,['techno','hard'],320,"Trois étages, un seul tempo."),
+  mk(o[3],'NUIT BLANCHE 13','Bordeaux','FR','Friche — Bacalan',todayISO(4),0,2,true,['house','disco'],200,"Friche ouverte, disco jusqu'au bout."),
+  mk(o[0],'MINUIT PILE','Nantes','FR','Hangar',todayISO(9),10,4,false,['techno'],120,"Six heures, zéro temps mort."),
+  mk(o[1],'CAVE 12','Toulouse','FR','Sous-sol centre',todayISO(12),10,3,false,['techno'],140,"Douze mètres sous la rue."),
+  mk(o[2],'RADE DE NUIT','Brest','FR','Quai nord',todayISO(15),8,6,false,['electro','break'],160,"Bord de rade, son brut.")
+ ],afters:[],feed:[],incoming:[],chats:{}};
 }
 function loadDB(){try{const r=localStorage.getItem(KEY_DB);DB=r?JSON.parse(r):seed();}catch(e){DB=seed();}
  ['accounts','events','afters','feed','incoming'].forEach(k=>{if(!DB[k])DB[k]=[];});
@@ -380,10 +476,9 @@ function loadSession(){try{state.session=JSON.parse(localStorage.getItem(KEY_SES
  if(state.session&&!DB.accounts.find(a=>a.id===state.session.id))state.session=null;}
 function setSession(a){state.session={id:a.id,name:a.name,email:a.email,city:a.city||''};
  localStorage.setItem(KEY_SESSION,JSON.stringify(state.session));
- const acc=DB.accounts.find(x=>x.id===a.id); if(acc){acc.lastSeen=Date.now();saveDB();}}
+ const acc=DB.accounts.find(x=>x.id===a.id);if(acc){acc.lastSeen=Date.now();saveDB();}}
 function logout(){state.session=null;state.admin=false;localStorage.removeItem(KEY_SESSION);toast('Déconnecté');go('auth');}
 
-/* ---------- routing ---------- */
 function go(p,param,code){const page=PAGES.includes(p)?p:'home';let h='#/p/'+page;
  if(param)h+='/'+encodeURIComponent(param);if(code)h+='?k='+encodeURIComponent(code);
  if(location.hash===h)routeHash();else location.hash=h;}
@@ -397,7 +492,6 @@ function routeHash(){
  render();window.scrollTo({top:0,behavior:'instant'});}
 function back(){history.length>1?history.back():go('home');}
 
-/* ---------- règles ---------- */
 const authed=()=>!!state.session;
 const myEvents=()=>DB.events.filter(e=>e.owner_uid===state.session?.id);
 const feedEvents=()=>DB.events.filter(e=>e.fyp&&e.status==='live');
@@ -412,7 +506,7 @@ function canSee(ev){
  return ev.confirmed.includes(state.session.id)||!!myRequest(ev);
 }
 
-/* ---------- chrome ---------- */
+/* ---------- chrome public ---------- */
 function renderTop(){
  const s=state.session;
  $('#top').innerHTML=`<div class="brand" data-act="nav" data-page="home">
@@ -421,8 +515,7 @@ function renderTop(){
   <nav class="nav">${NAV.map(([p,l])=>`<button data-act="nav" data-page="${p}" class="${state.page===p?'on':''}">${l}</button>`).join('')}</nav>
   <div class="topright"><span class="pill">local</span>
    ${state.city?`<button class="city" data-act="clearCity">◉ ${esc(state.city)} ✕</button>`:`<button class="city" data-act="nav" data-page="radar">◉ FRANCE</button>`}
-   ${state.admin?`<button class="avatar adm" data-act="nav" data-page="admin" title="admin">AD</button>`
-     :s?`<button class="avatar" data-act="nav" data-page="profil">${esc(s.name.slice(0,2).toUpperCase())}</button>`
+   ${s?`<button class="avatar" data-act="nav" data-page="profil">${esc(s.name.slice(0,2).toUpperCase())}</button>`
      :`<button class="avatar" data-act="nav" data-page="auth">?</button>`}</div>`;
 }
 function renderTabbar(){
@@ -437,22 +530,19 @@ function renderTabbar(){
   </svg>${l}</button>`).join('');
 }
 
-/* ---------- carte ---------- */
-const CITIES=[
- ['Paris',48.86,2.35],['Marseille',43.3,5.37],['Lyon',45.76,4.83],['Toulouse',43.6,1.44],['Nice',43.7,7.27],
- ['Nantes',47.22,-1.55],['Montpellier',43.61,3.88],['Strasbourg',48.57,7.75],['Bordeaux',44.84,-0.58],
- ['Lille',50.63,3.06],['Rennes',48.11,-1.68],['Reims',49.26,4.03],['Toulon',43.12,5.93],['Saint-Étienne',45.44,4.39],
- ['Le Havre',49.49,0.11],['Grenoble',45.19,5.72],['Dijon',47.32,5.04],['Angers',47.47,-0.55],['Nîmes',43.84,4.36],
- ['Clermont-Ferrand',45.78,3.08],['Le Mans',48.01,0.2],['Aix-en-Provence',43.53,5.45],['Brest',48.39,-4.49],
- ['Tours',47.39,0.69],['Amiens',49.89,2.3],['Limoges',45.83,1.26],['Annecy',45.9,6.13],['Perpignan',42.7,2.9],
- ['Metz',49.12,6.18],['Besançon',47.24,6.02],['Orléans',47.9,1.9],['Rouen',49.44,1.1],['Mulhouse',47.75,7.34],
- ['Caen',49.18,-0.37],['Nancy',48.69,6.18],['Avignon',43.95,4.81],['Poitiers',46.58,0.34],['La Rochelle',46.16,-1.15],
- ['Pau',43.3,-0.37],['Bayonne',43.49,-1.47],['Ajaccio',41.93,8.74],['Bastia',42.7,9.45],['Biarritz',43.48,-1.56],
- ['Chambéry',45.56,5.92],['Troyes',48.3,4.08],['Lorient',47.75,-3.37],['Vannes',47.66,-2.76],['Quimper',47.99,-4.1]
-];
+const CITIES=[['Paris',48.86,2.35],['Marseille',43.3,5.37],['Lyon',45.76,4.83],['Toulouse',43.6,1.44],['Nice',43.7,7.27],
+ ['Nantes',47.22,-1.55],['Montpellier',43.61,3.88],['Strasbourg',48.57,7.75],['Bordeaux',44.84,-0.58],['Lille',50.63,3.06],
+ ['Rennes',48.11,-1.68],['Reims',49.26,4.03],['Toulon',43.12,5.93],['Saint-Étienne',45.44,4.39],['Le Havre',49.49,0.11],
+ ['Grenoble',45.19,5.72],['Dijon',47.32,5.04],['Angers',47.47,-0.55],['Nîmes',43.84,4.36],['Clermont-Ferrand',45.78,3.08],
+ ['Le Mans',48.01,0.2],['Aix-en-Provence',43.53,5.45],['Brest',48.39,-4.49],['Tours',47.39,0.69],['Amiens',49.89,2.3],
+ ['Limoges',45.83,1.26],['Annecy',45.9,6.13],['Perpignan',42.7,2.9],['Metz',49.12,6.18],['Besançon',47.24,6.02],
+ ['Orléans',47.9,1.9],['Rouen',49.44,1.1],['Mulhouse',47.75,7.34],['Caen',49.18,-0.37],['Nancy',48.69,6.18],
+ ['Avignon',43.95,4.81],['Poitiers',46.58,0.34],['La Rochelle',46.16,-1.15],['Pau',43.3,-0.37],['Bayonne',43.49,-1.47],
+ ['Ajaccio',41.93,8.74],['Bastia',42.7,9.45],['Biarritz',43.48,-1.56],['Chambéry',45.56,5.92],['Troyes',48.3,4.08],
+ ['Lorient',47.75,-3.37],['Vannes',47.66,-2.76],['Quimper',47.99,-4.1]];
 const project=(lat,lon)=>[Math.max(14,Math.min(686,((lon+5)/14.5)*700)),Math.max(14,Math.min(546,((51.5-lat)/10.5)*560))];
 
-/* ---------- carte ---------- */
+/* ---------- cartes ---------- */
 function card(ev){
  const req=myRequest(ev),mine=state.session&&ev.owner_uid===state.session.id;
  const inList=state.session&&ev.confirmed.includes(state.session.id);
@@ -464,8 +554,7 @@ function card(ev){
  else if(req&&req.state==='refused')btn=`<button class="askbtn no" data-act="ask" data-id="${ev.id}">Refusé — retenter</button>`;
  else btn=`<button class="askbtn" data-act="ask" data-id="${ev.id}">Demander à rejoindre</button>`;
  const right=ev.price===0?`<span class="badge free">GRATUIT</span>`:`<span class="badge m">${ev.price}€</span>`;
- return `<article class="evc">
-  <div class="evposter" ${posterBg(ev)} data-act="open" data-id="${ev.id}">
+ return `<article class="evc"><div class="evposter" ${posterBg(ev)} data-act="open" data-id="${ev.id}">
    <div class="evshade"></div><div class="evb-top"><span class="badge">${ev.fyp?'feed':'privé'}</span>${right}</div>
    <div class="evb">${esc(ev.title)}</div></div>
   <div class="evbody"><h4 data-act="open" data-id="${ev.id}">${esc(ev.title)}</h4>
@@ -475,16 +564,13 @@ function card(ev){
   <div class="askrow">${btn}</div></article>`;
 }
 
-/* ---------- pages ---------- */
-function gate(){
- return `<div class="page"><div class="authbox"><h2>Accès réservé</h2>
+/* ---------- pages publiques ---------- */
+function gate(){return `<div class="page"><div class="authbox"><h2>Accès réservé</h2>
   <p class="authnote" style="margin-bottom:14px">AFTERDARK se consulte uniquement avec un compte.</p>
   <div class="authtabs"><button data-act="authtab" data-tab="login" class="on">Connexion</button>
-   <button data-act="authtab" data-tab="signup">Créer</button></div><div id="authform"></div></div></div>`;
-}
+   <button data-act="authtab" data-tab="signup">Créer</button></div><div id="authform"></div></div></div>`;}
 function authForm(tab){
- if(tab==='signup')return `
-  <div class="field"><label>Nom / pseudo</label><input id="fName" placeholder="Void Society"></div>
+ if(tab==='signup')return `<div class="field"><label>Nom / pseudo</label><input id="fName" placeholder="Void Society"></div>
   <div class="field"><label>Email</label><input id="fEmail" type="email" placeholder="toi@exemple.fr"></div>
   <div class="field"><label>Ville</label><input id="fCity" placeholder="Paris"></div>
   <div class="field"><label>Mot de passe</label><input id="fPass" type="password" placeholder="6 caractères min."></div>
@@ -494,7 +580,7 @@ function authForm(tab){
   <button class="btn full" data-act="login">Se connecter</button>
   <p class="authnote">Démo : <b>vs@afterdark.club</b> / <b>afterdark</b></p>`;
 }
-function pageAuth(){setTimeout(()=>{const f=$('#authform');if(f&&!f.dataset.done){f.innerHTML=authForm('login');f.dataset.done='1';}},0);return gate();}
+function pageAuth(){const f=$('#authform');if(f&&!f.dataset.done){f.innerHTML=authForm('login');f.dataset.done='1';}return gate();}
 
 function pageHome(){
  const list=filtered(),near=feedEvents().slice(0,4);
@@ -543,8 +629,7 @@ function pageHome(){
    <button data-act="quick" data-k="all" class="${state.quick==='all'?'on':''}">toutes</button>
    <button data-act="quick" data-k="tonight" class="${state.quick==='tonight'?'on':''}">ce soir</button>
    <button data-act="quick" data-k="week" class="${state.quick==='week'?'on':''}">cette semaine</button></div>
-  <div id="list">${listHTML(list)}</div>
- </div>`;
+  <div id="list">${listHTML(list)}</div></div>`;
 }
 function listHTML(list){
  if(!list.length)return `<div class="empty">Aucune soirée — élargis les filtres</div>`;
@@ -593,8 +678,7 @@ function pageRadar(){
   <div class="sec-head"><div><h2>Villes actives</h2><p>${act.length}</p></div></div>
   <div class="radar-list">${act.length?act.map(p=>`<button class="radar-item" data-act="city" data-c="${p.n}">
     <span class="c">${p.c}</span><b>${esc(p.n)}</b></button>`).join(''):`<div class="empty">Aucune ville active</div>`}</div>
-  <p class="note">Carte de France entière. Clique une ville pour filtrer l'accueil. Les points bleus indiquent des soirées en ligne.</p>
- </div>`;
+  <p class="note">Carte de France entière. Clique une ville pour filtrer l'accueil.</p></div>`;
 }
 function pageFeed(){
  const l=feedEvents().filter(canSee);
@@ -691,18 +775,16 @@ function pagePublier(){
     <div style="margin-top:14px"><button class="btn amber full" data-act="publish">Payer ${total}€ et soumettre</button></div></div>
   </div></div>`;
 }
-
 function chatHTML(ev){
  if(!canSee(ev))return '';
  const msgs=DB.chats[ev.id]||[];
- const me=state.admin?'ADMIN':(state.session?state.session.name:'');
  return `<div class="chat"><div class="chat-head"><span>Chat de la soirée · <b>${msgs.length}</b></span>
    <span>${state.admin?'admin':(ev.owner_uid===state.session?.id?'organisateur':'invité')}</span></div>
   <div class="chat-body" id="chatBody">${msgs.length?msgs.map(m=>`<div class="msg ${m.adm?'adm':''}">
     <span class="who">${esc(m.name)}</span><span class="txt">${esc(m.text)}</span>
     ${state.admin?`<button class="x" data-act="msgDel" data-id="${ev.id}" data-m="${m.id}">✕</button>`:''}</div>`).join('')
     :`<div class="empty" style="padding:18px">Aucun message</div>`}</div>
-  <div class="chat-form"><input id="chatIn" placeholder="écrire…" value="${esc(state.chatDraft)}">
+  <div class="chat-form"><input id="chatIn" data-ev="${ev.id}" placeholder="écrire…" value="${esc(state.chatDraft)}">
    <button class="btn sm" data-act="msgSend" data-id="${ev.id}">Envoyer</button></div></div>`;
 }
 function pageEvent(){
@@ -749,8 +831,7 @@ function pageEvent(){
       <div class="qrwrap"><img src="${qrURL(inviteURL(ev))}" alt="QR"><div><div class="h">Code</div>
       <div class="u" style="font-size:16px">${esc(ev.invite)}</div>
       <p class="authnote">Diffuse l'un ou l'autre. Le chat s'ouvre à ceux qui entrent.</p></div></div></div>`:''}
-    ${chatHTML(ev)}
-   </div></div></div>`;
+    ${chatHTML(ev)}</div></div></div>`;
 }
 function pageJoin(){
  const ev=DB.events.find(e=>e.id===state.param);
@@ -762,68 +843,6 @@ function pageJoin(){
    <button class="btn" data-act="nav" data-page="auth">Connexion / Créer</button>
    <button class="btn ghost" data-act="open" data-id="${ev.id}">Voir la soirée</button></div></div></div>`;
 }
-
-/* ---------- admin ---------- */
-function guard(){try{return JSON.parse(localStorage.getItem(KEY_GUARD)||'{"n":0,"t":0}');}catch(e){return {n:0,t:0};}}
-function pageAdmin(){
- if(!state.admin){
-  const g=guard(),locked=g.n>=5&&Date.now()-g.t<60000;
-  return `<div class="page"><div class="authbox" style="max-width:400px;margin-top:70px">
-   <h2>Console</h2><p class="authnote">Accès réservé à l'administrateur.</p>
-   ${locked?`<p class="note" style="color:var(--amber)">Verrouillé · ${Math.ceil((60000-(Date.now()-g.t))/1000)} s</p>`:''}
-   <div class="field"><label>Mot de passe</label><input id="admPass" type="password" ${locked?'disabled':''} autocomplete="off"></div>
-   <button class="btn amber full" data-act="admLogin">Entrer</button>
-   <p class="authnote">Raccourci : Ctrl + Maj + A</p></div></div>`;
- }
- const pending=DB.events.filter(e=>e.status==='pending');
- const tab=state.adminTab;
- let body='';
- if(tab==='moderation'){
-  body=pending.length?`<div class="list">${pending.map(e=>`<div class="item"><div class="t">${fmtDate(e.date)}</div>
-   <div class="b"><b>${esc(e.title)}</b><small>${esc(e.city)} · ${esc(e.ownerName)} · ${e.fyp?'feed':'invitation'}</small></div>
-   <div class="r"><button data-act="open" data-id="${e.id}">Lire</button>
-   <button class="y" data-act="validate" data-id="${e.id}">Valider</button>
-   <button class="r" data-act="reject" data-id="${e.id}">Rejeter</button></div></div>`).join('')}</div>`
-   :`<div class="empty">Rien à modérer</div>`;
- } else if(tab==='events'){
-  body=`<div class="list">${DB.events.map(e=>`<div class="item"><div class="t">${e.status}</div>
-   <div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)} · ${e.fyp?'feed':'privé'}</small></div>
-   <div class="r"><button data-act="open" data-id="${e.id}">Voir</button>
-   <button class="r" data-act="evDel" data-id="${e.id}">Suppr.</button></div></div>`).join('')}</div>`;
- } else if(tab==='feed'){
-  body=`<div class="panel"><div class="field"><label>Ajouter une ligne</label><input id="feedInput" placeholder="Annonce"></div>
-   <button class="btn sm" data-act="feedAdd">Ajouter</button>
-   <div class="list" style="margin-top:13px">${DB.feed.map((f,i)=>`<div class="item"><div class="b">${esc(f)}</div>
-    <div class="r"><button class="r" data-act="feedDel" data-i="${i}">Suppr.</button></div></div>`).join('')}</div></div>`;
- } else if(tab==='after'){
-  body=`<div class="panel"><div class="two"><div class="field"><label>Titre</label><input id="afterTitle"></div>
-   <div class="field"><label>Lieu</label><input id="afterVenue"></div></div>
-   <button class="btn sm" data-act="afterAdd">Ajouter</button>
-   <div class="after-grid">${DB.afters.map((a,i)=>`<div class="after"><div class="ov">${esc(a.title)}<br>
-    <span class="cons ${a.cons?'':'no'}" data-act="afterCons" data-i="${i}">${a.cons?'consenti':'à confirmer'}</span></div>
-    <button class="del" data-act="afterDel" data-i="${i}">✕</button></div>`).join('')}</div></div>`;
- } else if(tab==='chats'){
-  const rooms=DB.events.filter(e=>(DB.chats[e.id]||[]).length);
-  body=`<div class="list">${rooms.length?rooms.map(e=>`<div class="item"><div class="t">${(DB.chats[e.id]||[]).length} msg</div>
-    <div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)} · ${esc(e.city)}</small></div>
-    <div class="r"><button class="y" data-act="admJoin" data-id="${e.id}">Rejoindre</button></div></div>`).join('')
-    :`<div class="empty">Aucun chat actif</div>`}</div>
-   ${state.adminChat?`<div style="margin-top:18px">${(()=>{const ev=DB.events.find(e=>e.id===state.adminChat);
-     return ev?`<p class="note">Salon : ${esc(ev.title)}</p>${chatHTML(ev)}`:'';})()}</div>`:''}`;
- } else {
-  body=`<div class="list">${DB.accounts.map(a=>{const act=Date.now()-(a.lastSeen||0)<dayMs;
-   const nb=DB.incoming.filter(r=>r.uid===a.id).length;
-   return `<div class="item"><div class="t">${act?'actif':'inactif'}</div>
-    <div class="b"><b>${esc(a.name)}</b><small>${esc(a.email)} · ${esc(a.city||'—')} · ${nb} demande(s)</small></div>
-    <div class="r"><span class="badge ${act?'ok':''}">${act?'en ligne':'hors ligne'}</span>
-    <button class="r" data-act="accDel" data-id="${a.id}">Supprimer</button></div></div>`;}).join('')}</div>`;
- }
- return `<div class="page"><div class="sec-head"><div><h2>Console</h2><p>${pending.length} en attente · ${DB.accounts.length} comptes</p></div>
-   <button class="btn ghost sm" data-act="admLogout">Sortir</button></div>
-  <div class="tabs">${[['moderation','modération'],['events','événements'],['feed','feed'],['after','after'],['chats','chats'],['people','comptes']]
-   .map(([k,l])=>`<button data-act="admTab" data-k="${k}" class="${tab===k?'on':''}">${l}</button>`).join('')}</div>
-  ${body}</div>`;
-}
 function pageLegal(){
  return `<div class="page legal"><div class="sec-head"><div><h2>À propos</h2><p>mentions · données</p></div></div>
   <h3>Éditeur</h3><p>[Raison sociale] · SIREN [à compléter] · contact@afterdark.club</p>
@@ -834,24 +853,179 @@ function pageLegal(){
   <h3>Tarifs</h3><p>Publication ${FEE_PUBLISH}€. Mise en avant sur le feed : +${FEE_FYP}€.</p></div>`;
 }
 
+/* ================= CONSOLE ADMIN ================= */
+function guard(){try{return JSON.parse(localStorage.getItem(KEY_GUARD)||'{"n":0,"t":0}');}catch(e){return {n:0,t:0};}}
+function resetGuard(){localStorage.setItem(KEY_GUARD,JSON.stringify({n:0,t:0}));}
+
+function admGate(){
+ const g=guard(),left=Math.max(0,5-g.n);
+ const lockLeft=g.n>=5?Math.max(0,30000-(Date.now()-g.t)):0;
+ const locked=lockLeft>0;
+ return `<div class="adm"><div class="adm-gate"><div class="box">
+  <div class="k">afterdark / console</div><h1>Accès root</h1>
+  <p>Espace administrateur. Aucun lien public n'y mène.</p>
+  <input id="admPass" type="password" placeholder="••••••••" autocomplete="off" ${locked?'disabled':''} value="">
+  <div class="err">${state.gateErr||(locked?`Verrouillé · ${Math.ceil(lockLeft/1000)} s`:(g.n?`${left} essai(s) restant(s)`:''))}</div>
+  <button class="go" data-act="admLogin">Entrer</button>
+  <div class="foot">Ctrl + Maj + A · ou #/p/admin</div>
+  ${locked?`<button class="unlock" data-act="unlockGuard">Déverrouiller maintenant</button>`:''}
+ </div></div></div>`;
+}
+
+const ADM_SECTIONS=[['overview','vue d\'ensemble'],['moderation','modération'],['events','événements'],
+ ['chats','chats'],['users','comptes'],['feed','feed'],['after','aftermovie'],['settings','réglages']];
+
+function pageAdmin(){
+ if(!state.admin)return admGate();
+ const tab=state.adminTab;
+ const pending=DB.events.filter(e=>e.status==='pending');
+ const msgTotal=Object.values(DB.chats).reduce((n,l)=>n+l.length,0);
+ const online=DB.accounts.filter(a=>Date.now()-(a.lastSeen||0)<dayMs).length;
+ const cnt={moderation:pending.length,chats:Object.keys(DB.chats).filter(k=>(DB.chats[k]||[]).length).length,
+  users:DB.accounts.length,events:DB.events.length,feed:DB.feed.length,after:DB.afters.length};
+ let body='';
+
+ if(tab==='overview'){
+  body=`<div class="kpis">
+    <div class="kpi"><b>${DB.accounts.length}</b><span>comptes</span></div>
+    <div class="kpi a"><b>${online}</b><span>actifs 24 h</span></div>
+    <div class="kpi"><b>${DB.events.filter(e=>e.status==='live').length}</b><span>soirées en ligne</span></div>
+    <div class="kpi a"><b>${pending.length}</b><span>à modérer</span></div>
+    <div class="kpi"><b>${msgTotal}</b><span>messages</span></div>
+    <div class="kpi"><b>${DB.events.reduce((n,e)=>n+e.confirmed.length,0)}</b><span>confirmations</span></div>
+   </div>
+   <div class="adm-grid2">
+    <div class="adm-card"><h3>Dernières soirées</h3>
+     ${DB.events.slice(-5).reverse().map(e=>`<div class="adm-row" style="padding:9px 0">
+      <div class="t">${fmtDate(e.date)}</div><div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)}</small></div>
+      <div class="r"><span class="pill-s ${e.status==='live'?'live':e.status==='pending'?'pend':'dead'}">${e.status}</span></div></div>`).join('')||'<div class="adm-empty">vide</div>'}</div>
+    <div class="adm-card"><h3>Accès rapides</h3>
+     <div style="display:flex;flex-direction:column;gap:7px">
+      <button class="adm-btn" data-act="admTab" data-k="moderation">Traiter la modération (${pending.length})</button>
+      <button class="adm-btn" data-act="admTab" data-k="users">Gérer les comptes</button>
+      <button class="adm-btn" data-act="admTab" data-k="chats">Surveiller les chats</button>
+      <button class="adm-btn" data-act="admNewEvent">Créer une soirée</button>
+      <button class="adm-btn" data-act="exportDB">Exporter les données</button></div></div>
+   </div>`;
+ }
+ else if(tab==='moderation'){
+  body=pending.length?`<div class="adm-table">${pending.map(e=>`<div class="adm-row">
+    <div class="t">${fmtDate(e.date)}</div>
+    <div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)} · ${esc(e.city)} · ${e.fyp?'feed':'invitation'} · ${e.price}€</small></div>
+    <div class="r"><button data-act="open" data-id="${e.id}">Lire</button>
+     <button class="g" data-act="validate" data-id="${e.id}">Valider</button>
+     <button class="d" data-act="reject" data-id="${e.id}">Rejeter</button></div></div>`).join('')}</div>`
+   :`<div class="adm-empty">Rien à modérer</div>`;
+ }
+ else if(tab==='events'){
+  body=`<div style="display:flex;gap:7px;margin-bottom:12px"><button class="adm-btn solid" data-act="admNewEvent">+ Nouvelle soirée</button></div>
+   <div class="adm-table">${DB.events.map(e=>`<div class="adm-row">
+    <div class="t">${fmtDate(e.date)}</div>
+    <div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)} · ${esc(e.city)} · ${confirmedCount(e)}/${e.capacity} · ${e.fyp?'feed':'privé'}</small></div>
+    <div class="r"><span class="pill-s ${e.status==='live'?'live':e.status==='pending'?'pend':'dead'}">${e.status}</span>
+     <button data-act="open" data-id="${e.id}">Voir</button>
+     <button data-act="toggleFyp" data-id="${e.id}">${e.fyp?'Retirer':'Feed'}</button>
+     <button class="d" data-act="evDel" data-id="${e.id}">Suppr.</button></div></div>`).join('')}</div>`;
+ }
+ else if(tab==='chats'){
+  const rooms=DB.events.filter(e=>(DB.chats[e.id]||[]).length);
+  body=`<div class="adm-table">${rooms.length?rooms.map(e=>`<div class="adm-row">
+    <div class="t">${(DB.chats[e.id]||[]).length} msg</div>
+    <div class="b"><b>${esc(e.title)}</b><small>${esc(e.ownerName)} · ${esc(e.city)}</small></div>
+    <div class="r"><button class="g" data-act="admJoin" data-id="${e.id}">Rejoindre</button></div></div>`).join('')
+    :`<div class="adm-empty">Aucun chat actif</div>`}</div>
+   ${state.adminChat?(()=>{const ev=DB.events.find(e=>e.id===state.adminChat);
+     return ev?`<div style="margin-top:20px"><div class="adm-card"><h3>Salon · ${esc(ev.title)}</h3>
+      <div class="adm-chat">${chatHTML(ev)}</div></div></div>`:'';})():''}`;
+ }
+ else if(tab==='users'){
+  body=`<div class="adm-table">${DB.accounts.map(a=>{const act=Date.now()-(a.lastSeen||0)<dayMs;
+   const nb=DB.incoming.filter(r=>r.uid===a.id).length;
+   const own=DB.events.filter(e=>e.owner_uid===a.id).length;
+   return `<div class="adm-row"><div class="t">${act?'actif':'inactif'}</div>
+    <div class="b"><b>${esc(a.name)}</b><small>${esc(a.email)} · ${esc(a.city||'—')} · ${nb} demande(s) · ${own} soirée(s)</small></div>
+    <div class="r"><span class="pill-s ${act?'live':'dead'}">${act?'en ligne':'hors ligne'}</span>
+     <button class="d" data-act="accDel" data-id="${a.id}">Supprimer</button></div></div>`;}).join('')}</div>`;
+ }
+ else if(tab==='feed'){
+  body=`<div class="adm-card" style="margin-bottom:14px"><h3>Nouvelle entrée</h3>
+   <div class="adm-field"><input id="feedInput" placeholder="Annonce"></div>
+   <button class="adm-btn solid" data-act="feedAdd">Publier</button></div>
+   <div class="adm-table">${DB.feed.map((f,i)=>`<div class="adm-row"><div class="t">${i+1}</div>
+    <div class="b">${esc(f)}</div><div class="r"><button class="d" data-act="feedDel" data-i="${i}">Suppr.</button></div></div>`).join('')
+    ||`<div class="adm-empty">Feed vide</div>`}</div>`;
+ }
+ else if(tab==='after'){
+  body=`<div class="adm-card" style="margin-bottom:14px"><h3>Nouveau média</h3>
+   <div class="two"><div class="adm-field"><label>Titre</label><input id="afterTitle"></div>
+    <div class="adm-field"><label>Lieu</label><input id="afterVenue"></div></div>
+   <button class="adm-btn solid" data-act="afterAdd">Ajouter</button></div>
+   <div class="after-grid">${DB.afters.map((a,i)=>`<div class="after"><div class="ov">${esc(a.title)}<br>
+    <span class="cons ${a.cons?'':'no'}" data-act="afterCons" data-i="${i}">${a.cons?'consenti':'à confirmer'}</span></div>
+    <button class="del" data-act="afterDel" data-i="${i}">✕</button></div>`).join('')||`<div class="adm-empty">Vide</div>`}</div>`;
+ }
+ else {
+  body=`<div class="adm-grid2">
+    <div class="adm-card"><h3>Données</h3>
+     <p style="font-size:11.5px;color:#8fa2b8">Tout est stocké sur cet appareil. L'export produit un JSON réimportable.</p>
+     <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+      <button class="adm-btn" data-act="exportDB">Exporter</button>
+      <button class="adm-btn danger" data-act="resetDB">Réinitialiser</button></div></div>
+    <div class="adm-card"><h3>Sécurité</h3>
+     <p style="font-size:11.5px;color:#8fa2b8">Mot de passe encodé, verrou 30 s après 5 essais, page hors navigation.</p>
+     <div style="display:flex;gap:7px;margin-top:10px;flex-wrap:wrap">
+      <button class="adm-btn" data-act="unlockGuard">Réinitialiser le verrou</button>
+      <button class="adm-btn danger" data-act="admLogout">Fermer la session</button></div></div></div>`;
+ }
+ return `<div class="adm"><aside class="adm-side">
+   <div class="adm-brand"><svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+     <circle cx="12" cy="12" r="9" stroke="#ffb454" stroke-width="1.4"/><circle cx="12" cy="12" r="2.4" fill="#ffb454"/></svg>
+     AFTERDARK</div>
+   <div class="adm-k">pilotage</div>
+   ${ADM_SECTIONS.slice(0,2).map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="admTab" data-k="${k}">
+     ${l}${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('')}
+   <div class="adm-k">contenu</div>
+   ${ADM_SECTIONS.slice(2).map(([k,l])=>`<button class="${tab===k?'on':''}" data-act="admTab" data-k="${k}">
+     ${l}${cnt[k]?`<span class="n">${cnt[k]}</span>`:''}</button>`).join('')}
+   <div class="spacer"></div>
+   <button data-act="nav" data-page="home">↗ voir le site</button>
+   <button class="out" data-act="admLogout">sortir</button>
+  </aside>
+  <div class="adm-main"><div class="adm-top">
+    <div><h1>${(ADM_SECTIONS.find(s=>s[0]===tab)||['','console'])[1]}</h1>
+     <div class="cr">connecté · ${pending.length} en attente · ${DB.accounts.length} comptes</div></div>
+    <div class="tools"><button class="adm-btn" data-act="nav" data-page="home">Voir le site</button>
+     <button class="adm-btn solid" data-act="admNewEvent">+ Soirée</button></div></div>
+   ${body}</div></div>`;
+}
+function admNewEvent(){state.adminTab='events';state.page='publier';go('publier');}
+
 /* ---------- render ---------- */
 function render(){
+ if(state.page==='admin'){
+  $('#top').innerHTML='';$('#tabbar').innerHTML='';
+  $('#view').innerHTML=pageAdmin();
+  const i=$('#admPass');if(i&&!i.disabled){i.focus();}
+  const cb=$('#chatBody');if(cb)cb.scrollTop=cb.scrollHeight;
+  const ci=$('#chatIn');if(ci){ci.addEventListener('input',e=>{state.chatDraft=e.target.value;});
+   ci.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendMsg(ci.dataset.ev);}});}
+  return;
+ }
  renderTop();renderTabbar();
- const v=$('#view');
- if(!authed()&&!state.admin&&!['auth','legal','join','admin'].includes(state.page)){
-  v.innerHTML=gate();const f=$('#authform');if(f)f.innerHTML=authForm('login');return;
+ if(!authed()&&!['auth','legal','join'].includes(state.page)){
+  $('#view').innerHTML=gate();const f=$('#authform');if(f)f.innerHTML=authForm('login');return;
  }
  const map={home:pageHome,radar:pageRadar,feed:pageFeed,events:pageEvents,inbox:pageInbox,profil:pageProfil,
-  orga:pageOrga,publier:pagePublier,auth:pageAuth,event:pageEvent,join:pageJoin,legal:pageLegal,admin:pageAdmin};
- v.innerHTML=(map[state.page]||pageHome)();
+  orga:pageOrga,publier:pagePublier,auth:pageAuth,event:pageEvent,join:pageJoin,legal:pageLegal};
+ $('#view').innerHTML=(map[state.page]||pageHome)();
  if(state.page==='home'){
   const q=$('#q');if(q)q.addEventListener('input',e=>{state.q=e.target.value;refreshList();});
   const s=$('#sort');if(s)s.addEventListener('change',e=>{state.sort=e.target.value;refreshList();});
  }
- if(state.page==='event'||state.page==='admin'){
+ if(state.page==='event'){
   const cb=$('#chatBody');if(cb)cb.scrollTop=cb.scrollHeight;
   const ci=$('#chatIn');if(ci){ci.addEventListener('input',e=>{state.chatDraft=e.target.value;});
-   ci.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendMsg(ci.dataset.ev||state.param);}});}
+   ci.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();sendMsg(ci.dataset.ev);}});}
  }
 }
 
@@ -869,7 +1043,6 @@ document.addEventListener('click',e=>{
  if(a==='city'){state.city=t.dataset.c;go('home');return;}
  if(a==='logout'){logout();return;}
  if(a==='inboxtab'){state.inboxTab=t.dataset.k;render();return;}
-
  if(a==='authtab'){document.querySelectorAll('.authtabs button').forEach(b=>b.classList.toggle('on',b===t));
   $('#authform').innerHTML=authForm(t.dataset.tab);return;}
  if(a==='login'){
@@ -887,17 +1060,31 @@ document.addEventListener('click',e=>{
   const acc={id:'u'+uid(),name,email,pass,city,lastSeen:Date.now()};
   DB.accounts.push(acc);saveDB();setSession(acc);toast('Compte créé');go('home');return;}
 
+ /* --- admin --- */
  if(a==='admLogin'){
   const g=guard();
-  if(g.n>=5&&Date.now()-g.t<60000)return toast('Verrouillé',true);
-  if(($('#admPass').value||'')!==ADMIN_PASS){
-   g.n++;g.t=Date.now();localStorage.setItem(KEY_GUARD,JSON.stringify(g));
-   return toast('Mot de passe incorrect · '+(5-g.n)+' essai(s)',true);}
-  localStorage.setItem(KEY_GUARD,JSON.stringify({n:0,t:0}));
-  state.admin=true;toast('Console ouverte');go('admin');return;}
- if(a==='admLogout'){state.admin=false;state.adminChat=null;go('home');return;}
+  if(g.n>=5&&Date.now()-g.t<30000)return toast('Verrouillé',true);
+  const v=($('#admPass').value||'').trim();
+  if(v!==ADMIN_PASS){
+   g.n=(Date.now()-g.t>30000)?1:g.n+1;g.t=Date.now();
+   localStorage.setItem(KEY_GUARD,JSON.stringify(g));
+   state.gateErr=`Mot de passe incorrect · ${Math.max(0,5-g.n)} essai(s)`;
+   render();const i=$('#admPass');if(i)i.focus();return;}
+  resetGuard();state.gateErr='';state.admin=true;state.adminTab='overview';
+  toast('Console ouverte');go('admin');return;}
+ if(a==='unlockGuard'){resetGuard();state.gateErr='';render();return;}
+ if(a==='admLogout'){state.admin=false;state.adminChat=null;state.gateErr='';go('home');return;}
  if(a==='admTab'){state.adminTab=t.dataset.k;render();return;}
  if(a==='admJoin'){state.adminChat=t.dataset.id;state.adminTab='chats';render();return;}
+ if(a==='admNewEvent'){admNewEvent();return;}
+ if(a==='exportDB'){
+  const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const link=document.createElement('a');
+  link.href=url;link.download='afterdark-'+Date.now()+'.json';link.click();URL.revokeObjectURL(url);
+  toast('Export téléchargé');return;}
+ if(a==='resetDB'){if(!confirm('Tout réinitialiser ?'))return;
+  localStorage.removeItem(KEY_DB);localStorage.removeItem(KEY_SESSION);DB=seed();saveDB();
+  state.session=null;state.admin=false;go('home');return;}
 
  if(a==='ask'){ask(t.dataset.id);return;}
  if(a==='decide'){decide(t.dataset.id,t.dataset.uid,t.dataset.acc==='1');return;}
@@ -927,9 +1114,8 @@ document.addEventListener('click',e=>{
   DB.afters.push({title,venue:($('#afterVenue').value||'').trim(),cons:false});saveDB();render();return;}
  if(a==='afterDel'){DB.afters.splice(+t.dataset.i,1);saveDB();render();return;}
  if(a==='afterCons'){const x=DB.afters[+t.dataset.i];if(x){x.cons=!x.cons;saveDB();render();}return;}
- if(a==='accDel'){
-  const id=t.dataset.id;const acc=DB.accounts.find(x=>x.id===id);if(!acc)return;
-  if(!confirm('Supprimer '+acc.name+' ?'))return;
+ if(a==='accDel'){const id=t.dataset.id;const acc=DB.accounts.find(x=>x.id===id);if(!acc)return;
+  if(!confirm('Supprimer '+acc.name+' et son contenu ?'))return;
   DB.accounts=DB.accounts.filter(x=>x.id!==id);
   DB.events.forEach(ev=>{ev.confirmed=ev.confirmed.filter(u=>u!==id);
    ev.requests=ev.requests.filter(r=>r.uid!==id);});
@@ -989,9 +1175,9 @@ function publish(){
   invite:code6(),status:'pending',genres:[...d.genres],capacity:d.cap,base:0,desc:d.desc,
   requests:[],confirmed:[],createdAt:Date.now()};
  DB.events.push(ev);saveDB();
- const fyp=d.fyp;
+ const wasFyp=d.fyp;
  state.draft={poster:0,genres:[],fyp:false,title:'',city:'',country:'FR',date:'',time:'23:00',venue:'',price:10,cap:150,desc:''};
- toast(fyp?'Publiée · feed + invitation':'Publiée · invitation seule');
+ toast(wasFyp?'Publiée · feed + invitation':'Publiée · invitation seule');
  go('event',ev.id);
 }
 function sendMsg(evId){
@@ -1004,9 +1190,16 @@ function sendMsg(evId){
  state.chatDraft='';saveDB();render();
 }
 
-/* ---------- raccourcis ---------- */
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey&&e.shiftKey&&(e.key==='A'||e.key==='a')){e.preventDefault();go('admin');return;}
+ if(state.page==='admin'&&!state.admin&&e.key==='Enter'){
+  e.preventDefault();
+  const v=($('#admPass').value||'').trim();
+  if(v===ADMIN_PASS){resetGuard();state.gateErr='';state.admin=true;state.adminTab='overview';toast('Console ouverte');go('admin');}
+  else{const g=guard();g.n=(Date.now()-g.t>30000)?1:g.n+1;g.t=Date.now();
+   localStorage.setItem(KEY_GUARD,JSON.stringify(g));state.gateErr=`Mot de passe incorrect · ${Math.max(0,5-g.n)} essai(s)`;render();
+   const i=$('#admPass');if(i)i.focus();}
+  return;}
  if(e.key==='Escape'&&['event','join','auth','admin'].includes(state.page))back();
 });
 window.addEventListener('hashchange',routeHash);
